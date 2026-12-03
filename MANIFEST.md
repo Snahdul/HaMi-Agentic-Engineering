@@ -1,7 +1,7 @@
 # HaMi Agentic Engineering
 ### Human-led · Issue-driven · Knowledge-centered Agentic Engineering
 
-**Manifest – Version 1.0, Entwurf**  
+**Manifest – Version 1.0**  
 3. Dezember 2026
 
 ## Präambel
