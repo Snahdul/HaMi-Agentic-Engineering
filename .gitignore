@@ -1,0 +1,12 @@
+# Local configuration and sensitive material (not a security boundary)
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+# Local temporary files
+*.tmp
+*.log
+.DS_Store
+Thumbs.db

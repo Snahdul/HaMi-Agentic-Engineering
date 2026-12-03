@@ -1,2 +1,30 @@
-# HaMi-Agentic-Engineering
-Human-led, Issue-driven, Knowledge-centered Agentic Engineering
+# HaMi Agentic Engineering
+
+**Human-led · Issue-driven · Knowledge-centered Agentic Engineering**
+
+HaMi Agentic Engineering überführt die Methodik von [HaMi AI Engineering](https://github.com/Snahdul/HaMi-AI-Engineering) in eine zunehmend eigenständige, fachübergreifende agentische Auftragsbearbeitung.
+
+Der Mensch formuliert Ziele und verantwortet Entscheidungen und Freigaben. Das System erkennt die Intention, berücksichtigt projektgebundenes Wissen und koordiniert geeignete fachliche Fähigkeiten, Werkzeuge und Ausführungsumgebungen. GitHub-Issues verbinden Anforderungen, Entscheidungen, Arbeitsfortschritt und überprüfbare Ergebnisse.
+
+Softwareentwicklung und pädagogische Wissensvermittlung sind erste vorgesehene Spezialisierungen, keine Grenzen der allgemeinen Plattform. Wir nutzen etablierte Architekturpatterns wie Intent Recognition, Agent Routing und Multi-Agent Orchestration und prüfen vorhandene Lösungen vor Eigenentwicklungen.
+
+## Projektgrundlagen
+
+- [Manifest](MANIFEST.md) – Intention und Prinzipien
+- [Roadmap und Arbeitsaufträge](https://github.com/Snahdul/HaMi-Agentic-Engineering/issues)
+- [Methodische Grundlage](https://github.com/Snahdul/HaMi-AI-Engineering)
+- [Historischer Prototyp](https://github.com/Snahdul/HaMi-AI-Engineering-Agent)
+- [Technischer Abschlussbericht](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/blob/be057b1f8a7c1a9b66b5a4ffefd2fe7424cf005f/docs/project-conclusion.md)
+- [Retrospektive](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/blob/147618bcd24c5e5999dee0c0a61edbcab820faa7/docs/project-retrospective.md)
+
+## Entwicklungsstand
+
+Grundlagenphase. Dieses Repository besitzt eine eigenständige Entwicklungshistorie. Es ist kein Fork und übernimmt nicht die bisherige Implementierungsarchitektur. Technologieauswahl, Komponentenstruktur und CI werden bewusst erst nach Bewertung festgelegt. Eine ausführbare Plattform oder Produktfreigabe liegt noch nicht vor.
+
+## Mitwirkung und Sicherheit
+
+Siehe [CONTRIBUTING.md](CONTRIBUTING.md) und [SECURITY.md](SECURITY.md).
+
+## Lizenzen
+
+Eigenständig veröffentlichter Softwarecode: [MIT](LICENSE). Eigene Dokumentation einschließlich des Manifests: [CC BY 4.0](LICENSE-DOCS.md), soweit nicht anders gekennzeichnet. Rechte Dritter und nicht freigegebene private Inhalte bleiben unberührt.
