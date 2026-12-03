@@ -13,6 +13,7 @@ Softwareentwicklung und pädagogische Wissensvermittlung sind erste vorgesehene 
 - [Manifest](MANIFEST.md) – Intention und Prinzipien
 - [Roadmap und Arbeitsaufträge](https://github.com/Snahdul/HaMi-Agentic-Engineering/issues)
 - [Methodische Grundlage](https://github.com/Snahdul/HaMi-AI-Engineering)
+- [Erkenntnistransfer F02 und F03-Bewertungsfragen](docs/knowledge-transfer.md)
 - [Historischer Prototyp](https://github.com/Snahdul/HaMi-AI-Engineering-Agent)
 - [Technischer Abschlussbericht](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/blob/be057b1f8a7c1a9b66b5a4ffefd2fe7424cf005f/docs/project-conclusion.md)
 - [Retrospektive](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/blob/147618bcd24c5e5999dee0c0a61edbcab820faa7/docs/project-retrospective.md)
