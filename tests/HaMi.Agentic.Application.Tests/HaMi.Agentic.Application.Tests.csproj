@@ -1,0 +1,5 @@
+<Project Sdk="MSTest.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/HaMi.Agentic.Application/HaMi.Agentic.Application.csproj" />
+  </ItemGroup>
+</Project>
