@@ -1,7 +1,7 @@
 # HaMi Agentic Engineering
 ### Human-led · Issue-driven · Knowledge-centered Agentic Engineering
 
-**Manifest – Version 1.0, Entwurf**  
+**Manifest – Version 1.0**  
 3. Dezember 2026
 
 ## Präambel
@@ -19,6 +19,8 @@ Dabei beginnen wir nicht bei null. Die Erfahrungen, Erkenntnisse, Erfolge und Fe
 Wir verbinden etablierte wissenschaftliche Erkenntnisse, Architekturpatterns und verfügbare Technologien mit unserer eigenen Engineering-Methodik.
 
 Unser Ziel ist nicht die Entwicklung eines weiteren Agentenframeworks. Unser Ziel ist die gewinnbringende Verbindung menschlicher Intention, persistenten Projektwissens und agentischer Handlungskompetenz.
+
+Die Verantwortlichkeiten unserer Projekte bleiben getrennt: HaMi AI Engineering beschreibt die Methodik; HaMi Agentic Engineering realisiert deren agentische Anwendung; der bisherige HaMi AI Engineering Agent bleibt historische Wissens- und Nachweisbasis, keine verpflichtende Laufzeitabhängigkeit.
 
 ## 1. Unsere Vision
 
@@ -71,6 +73,8 @@ Ein Issue ersetzt weder eine technische Autorisierungsinstanz noch eine manipula
 Wir unterscheiden bewusst zwischen fachlicher Auftragsautorität und technischer Ausführungsautorität.
 
 Unser Ansatz lässt sich als **Issue-driven Agentic Engineering** beschreiben.
+
+Ein Chat ist ein möglicher Eingangskanal, kein Ersatz für die persistente Auftragssteuerung. Nicht jede Unterhaltung erfordert ein Issue. Sobald ein verbindlicher, projektgebundener Arbeitsauftrag entsteht, werden Ziel, Kontext, Akzeptanzkriterien und erforderliche Freigaben nachvollziehbar im zuständigen Issue bzw. in referenzierten Projektartefakten festgehalten. Der Wechsel der Interaktions- oder Agentenumgebung darf den Auftrag nicht entwerten.
 
 ## 4. Das Wissen gehört dem Projekt
 
@@ -132,6 +136,15 @@ Ein Softwareentwicklungsagent soll möglichst eigenständig ein funktionierendes
 Ein pädagogischer Agent hingegen soll den Menschen dabei unterstützen, selbst Wissen, Verständnis und Handlungskompetenz zu erwerben.
 
 Beide können dieselbe allgemeine agentische Grundlage verwenden, obwohl ihre Zielsetzungen und Arbeitsweisen grundlegend verschieden sind.
+
+| Aspekt | Developer | Education |
+|---|---|---|
+| Intention | Eine Softwareanforderung erfüllen | Wissen und Handlungskompetenz erwerben |
+| Rolle des Menschen | Auftraggeber, Entscheider und Reviewer | Lernender und Mitwirkender |
+| Bearbeitung | Eigenständige Umsetzung und begrenzte Korrektur | Didaktische Anleitung, Übung und Feedback |
+| Erfolgskriterium | Unabhängig überprüftes Entwicklungsergebnis | Nachvollziehbar gezeigtes Verständnis und Transferleistung |
+
+Die Intention bestimmt die Spezialisierung, nicht allein das Themengebiet. Bei unklarer oder mehrdeutiger Intention ist eine Klärung möglich; zusammenhängende Aufträge können mehrere Spezialisierungen einbeziehen. Routing begründet keine zusätzlichen Berechtigungen.
 
 **Wir entwerfen fachübergreifend und implementieren anhand konkreter Anwendungsfälle.**
 
@@ -256,6 +269,17 @@ Den Erfolg unseres Systems messen wir insbesondere an:
 
 Die Anzahl implementierter Komponenten, verwendeter Frameworks, erzeugter Artefakte oder erfolgreich ausgeführter Tests ist für sich genommen kein Erfolgsmaßstab.
 
+Für konkrete Anwendungsfälle operationalisieren wir diese Kriterien vor der Ausführung, beispielsweise durch:
+
+- Anteil der anhand vorher vereinbarter Kriterien abgenommenen Aufträge; abgebrochene und gescheiterte Aufträge bleiben sichtbar.
+- Anzahl notwendiger menschlicher Routineinterventionen und aktive menschliche Arbeitszeit je Auftrag; fachliche Entscheidungen und Pflichtfreigaben getrennt erfassen.
+- Tatsächliche Modell- und Ausführungskosten sowie Zeit bis zur Abnahme; aktive Bearbeitungszeit und Wartezeit unterscheiden.
+- Korrektheit der Zuordnung zu fachlichen Spezialisierungen anhand zuvor definierter Referenzintentionen, einschließlich mehrdeutiger und nicht unterstützter Anfragen.
+- Bearbeitung eines andersartigen Auftrags mit vorhandenen Fähigkeiten ohne auftragsspezifische Änderung des allgemeinen Kerns; nachvollziehbare Nutzung früherer Projekterkenntnisse.
+- Einhaltung der vereinbarten Sicherheits- und Verifikationsgrenzen sowie fachdomänenspezifischer Akzeptanzkriterien.
+
+Konkrete Zielwerte und Messverfahren werden für die jeweiligen Anwendungsfälle festgelegt. Diese Liste behauptet keine bereits gemessene Leistung.
+
 ## 12. Kontinuierliches Lernen aus praktischer Erfahrung
 
 Wir betrachten unsere erste Entwicklungsgeneration als empirische Grundlage und nicht als verbindliche technische Blaupause.
@@ -283,6 +307,14 @@ Wir berücksichtigen zukünftige Anforderungen frühzeitig, implementieren sie j
 Wir vermeiden sowohl vorschnelle Spezialisierung als auch übermäßige Generalisierung.
 
 Unsere Architektur soll Entwicklung ermöglichen, nicht dominieren.
+
+## 14. Bewusste Nichtziele
+
+Wir entwickeln weder ein universelles Agentenframework auf Vorrat noch eine eigene Implementierung jeder verfügbaren technischen Fähigkeit. Wir setzen keine feste Anzahl von Agenten, keine bestimmte Modellfamilie und keine konkrete Laufzeitumgebung voraus.
+
+Wir streben weder unbeschränkte Autonomie noch die Ersetzung menschlicher Verantwortung an. Die Automatisierung eines Auftrags ist kein Selbstzweck; sie muss dem fachlichen Ziel dienen. Insbesondere darf die pädagogische Spezialisierung das eigenständige Lernen nicht durch bloße Ergebnislieferung ersetzen.
+
+Wir legen in diesem Manifest keine konkrete Repository-, Komponenten-, Deployment-, Persistenz- oder CI-Architektur fest. Diese Entscheidungen werden in der Grundlagenphase anhand der tatsächlichen Anforderungen und verfügbarer Technologien getroffen.
 
 ## Unsere Wissensbasis
 
