@@ -4,9 +4,12 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace HaMi.Agentic.Application.Tests;
 
 [TestClass]
+[TestCategory("Contract")]
+[TestCategory("Unit")]
 public sealed class InputReceiverTests
 {
     [TestMethod]
+    [Description("Receiving text preserves every character, including empty input and whitespace, and consumes the reader to EOF.")]
     [DataRow("Hallo HaMi", 10)]
     [DataRow("", 0)]
     [DataRow("  \t  ", 5)]
@@ -22,6 +25,7 @@ public sealed class InputReceiverTests
     }
 
     [TestMethod]
+    [Description("A missing reader produces InvalidInput.")]
     public async Task Receive_NullReader_ReturnsInvalidInput()
     {
         var actual = await new InputReceiver().ReceiveAsync(null, 10, CancellationToken.None);
@@ -30,6 +34,7 @@ public sealed class InputReceiverTests
     }
 
     [TestMethod]
+    [Description("A negative character limit produces InvalidInput without reading or disposing the caller-owned reader.")]
     public async Task Receive_NegativeLimit_DoesNotRead()
     {
         using var input = new ProbeReader("abc");
@@ -42,6 +47,7 @@ public sealed class InputReceiverTests
     }
 
     [TestMethod]
+    [Description("Receiving starts at the current reader position and consumes the remaining text to EOF.")]
     public async Task Receive_ReadsFromCurrentPosition()
     {
         using var input = new StringReader("AB");
@@ -54,6 +60,7 @@ public sealed class InputReceiverTests
     }
 
     [TestMethod]
+    [Description("Short reads are combined into the complete text without disposing the caller-owned reader.")]
     public async Task Receive_CombinesShortReads()
     {
         using var input = new ProbeReader("abcdef", 2);
@@ -66,6 +73,7 @@ public sealed class InputReceiverTests
     }
 
     [TestMethod]
+    [Description("Exceeding the character limit produces InputLimitExceeded after reading only the first excess character, without disposing the reader.")]
     [DataRow(0)]
     [DataRow(3)]
     public async Task Receive_StopsAtFirstExcessCharacter(int limit)
@@ -80,6 +88,7 @@ public sealed class InputReceiverTests
     }
 
     [TestMethod]
+    [Description("An already cancelled operation produces InputCancelled without reading or disposing the reader.")]
     public async Task Receive_AlreadyCancelled_DoesNotRead()
     {
         using var input = new ProbeReader("abc");
@@ -94,6 +103,7 @@ public sealed class InputReceiverTests
     }
 
     [TestMethod]
+    [Description("Cancellation during a read produces InputCancelled whether the reader signals cancellation or returns a character, without disposing the reader.")]
     [DataRow(true)]
     [DataRow(false)]
     public async Task Receive_CancelledDuringRead_ReturnsCancelled(bool throwCancellation)
@@ -120,6 +130,7 @@ public sealed class InputReceiverTests
     }
 
     [TestMethod]
+    [Description("A disposed reader produces ReadFailed.")]
     public async Task Receive_DisposedReader_ReturnsReadFailed()
     {
         var input = new StringReader("Hallo");
@@ -131,6 +142,7 @@ public sealed class InputReceiverTests
     }
 
     [TestMethod]
+    [Description("Reader failures, including cancellation unrelated to the supplied token, produce ReadFailed without disposing the reader.")]
     [DataRow("io")]
     [DataRow("other")]
     [DataRow("foreign-cancellation")]
@@ -153,6 +165,7 @@ public sealed class InputReceiverTests
     }
 
     [TestMethod]
+    [Description("A reader reporting an invalid character count produces ReadFailed without further reads or disposal.")]
     [DataRow(-1)]
     [DataRow(100)]
     public async Task Receive_InvalidReadCount_ReturnsReadFailed(int count)
