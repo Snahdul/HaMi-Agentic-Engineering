@@ -4,5 +4,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/HaMi.Agentic.Application.Tests/HaMi.Agentic.Application.Tests.csproj" />
+    <Project Path="tests/HaMi.Agentic.Ollama.Acceptance/HaMi.Agentic.Ollama.Acceptance.csproj" />
   </Folder>
 </Solution>
