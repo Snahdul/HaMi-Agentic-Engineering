@@ -4,8 +4,6 @@ namespace HaMi.Agentic.Application;
 
 public union AgentRoutingResult(
     AgentSelected,
-    IntentClarificationRequired,
-    UnsupportedIntent,
     NoAgentCandidates,
     InvalidAgentCandidates,
     InvalidIntentPrompt,
@@ -13,4 +11,4 @@ public union AgentRoutingResult(
     IntentRecognitionFailed,
     IntentRecognitionCancelled);
 
-public sealed record AgentSelected(string Intent, AIAgent Agent);
+public sealed record AgentSelected(ValidatedInput Input, AIAgent Agent);

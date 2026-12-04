@@ -1,0 +1,6 @@
+kind: Prompt
+name: assistance
+description: >
+  Helps users clarify their goals, understand available
+  capabilities and identify suitable ways to achieve
+  their intended outcomes.

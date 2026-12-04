@@ -1,0 +1,3 @@
+kind: Prompt
+name: weather
+description: Retrieves current weather conditions, meteorological observations and weather forecasts for specified locations and times.

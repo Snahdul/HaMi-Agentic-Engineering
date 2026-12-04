@@ -13,7 +13,8 @@ public sealed class AgenticApplicationTests
 {
     private static readonly AIAgent Weather = new RoutingTestAgent("weather", "Provides current weather and forecasts.");
     private static readonly AIAgent Education = new RoutingTestAgent("education", "Explains concepts and supports learning.");
-    private static readonly AIAgent[] Agents = [Weather, Education];
+    private static readonly AIAgent Assistance = new RoutingTestAgent("assistance", "Helps users clarify goals and find suitable ways to achieve them.");
+    private static readonly AIAgent[] Agents = [Weather, Education, Assistance];
     private static AIAgent[] UnreadableAgents => [new RoutingTestAgent("unused", null, true)];
 
     [TestMethod]
@@ -25,6 +26,8 @@ public sealed class AgenticApplicationTests
     [DataRow("Wo kommt das Wetter her?", "education")]
     [DataRow("Wie ist das Wetter?", "weather")]
     [DataRow("Wie ist das  Wetter in Trier?", "weather")]
+    [DataRow("Kannst du das für mich erledigen?", "assistance")]
+    [DataRow("Implementiere einen C#-Taschenrechner.", "assistance")]
     public async Task Execute_ValidInputWithAgents_ReturnsSelectedAgent(string text, string id)
     {
         using var reader = new StringReader("  " + text + "  ");
@@ -35,6 +38,7 @@ public sealed class AgenticApplicationTests
         services.AddSingleton<AgentRouting>();
         services.AddSingleton<AgenticApplication>();
         services.AddSingleton<AIAgent>(Weather);
+        services.AddSingleton<AIAgent>(Assistance);
         services.AddKeyedSingleton<AIAgent>("education-registration", Education);
         using var provider = services.BuildServiceProvider();
         AIAgent[] offered = [.. provider.GetServices<AIAgent>(), provider.GetRequiredKeyedService<AIAgent>("education-registration")];
@@ -44,7 +48,7 @@ public sealed class AgenticApplicationTests
 
         Assert.IsInstanceOfType<AgentSelected>(result);
         Assert.AreSame(offered.Single(agent => agent.Id == id), ((AgentSelected)result).Agent);
-        Assert.AreEqual("test intent", ((AgentSelected)result).Intent);
+        Assert.AreEqual(text, ((AgentSelected)result).Input.Text);
         Assert.AreEqual(1, client.Calls);
         Assert.HasCount(2, client.Messages);
         Assert.AreEqual(ChatRole.System, client.Messages[0].Role);
@@ -161,7 +165,7 @@ public sealed class AgenticApplicationTests
     }
 
     [TestMethod]
-    [Description("Clarification, unsupported intent, invalid response, prompt failure, client failure and model cancellation remain distinct application outcomes.")]
+    [Description("Obsolete proposal formats are invalid; technical failures and cancellation retain their distinct application outcomes.")]
     [DataRow("clarification", "Kannst du mir beim Wetter helfen?")]
     [DataRow("unsupported", "Implementiere einen C#-Taschenrechner.")]
     [DataRow("unknown", "weather")]
@@ -189,8 +193,6 @@ public sealed class AgenticApplicationTests
 
         object expected = scenario switch
         {
-            "clarification" => new IntentClarificationRequired("Which?"),
-            "unsupported" => new UnsupportedIntent("other"),
             "client-failure" => new IntentRecognitionFailed(),
             "cancel" => new IntentRecognitionCancelled(),
             "prompt" => new InvalidIntentPrompt(),
@@ -206,7 +208,7 @@ public sealed class AgenticApplicationTests
 
     private static string Selected(string id) => JsonSerializer.Serialize(new
     {
-        status = "selected", intent = "test intent", candidateId = id, question = ""
+        route = id
     });
 
     private static object Match(ApplicationResult result) => result switch
@@ -219,8 +221,6 @@ public sealed class AgenticApplicationTests
         BlankInput blank => blank,
         NoAgentsConfigured none => none,
         AgentSelected selected => selected,
-        IntentClarificationRequired clarification => clarification,
-        UnsupportedIntent unsupported => unsupported,
         InvalidAgentCandidates invalid => invalid,
         InvalidIntentPrompt invalid => invalid,
         InvalidIntentResponse invalid => invalid,

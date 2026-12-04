@@ -4,8 +4,6 @@ public sealed record AgentCandidate(string Id, string Description);
 
 public union IntentRecognitionResult(
     IntentRecognized,
-    IntentClarificationRequired,
-    UnsupportedIntent,
     NoAgentCandidates,
     InvalidAgentCandidates,
     InvalidIntentPrompt,
@@ -13,9 +11,7 @@ public union IntentRecognitionResult(
     IntentRecognitionFailed,
     IntentRecognitionCancelled);
 
-public sealed record IntentRecognized(string Intent, AgentCandidate Candidate);
-public sealed record IntentClarificationRequired(string Question);
-public sealed record UnsupportedIntent(string Intent);
+public sealed record IntentRecognized(AgentCandidate Candidate);
 public sealed record NoAgentCandidates;
 public sealed record InvalidAgentCandidates;
 public sealed record InvalidIntentPrompt;

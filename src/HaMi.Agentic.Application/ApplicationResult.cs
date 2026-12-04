@@ -9,8 +9,6 @@ public union ApplicationResult(
     BlankInput,
     NoAgentsConfigured,
     AgentSelected,
-    IntentClarificationRequired,
-    UnsupportedIntent,
     InvalidAgentCandidates,
     InvalidIntentPrompt,
     InvalidIntentResponse,
