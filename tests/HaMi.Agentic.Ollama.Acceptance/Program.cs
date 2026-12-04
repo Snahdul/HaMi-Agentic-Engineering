@@ -1,4 +1,4 @@
-using HaMi.Agentic.Ollama.Acceptance;
+using HaMi.Agentic.Acceptance;
 using Microsoft.Extensions.AI;
 using OllamaSharp;
 using System.Text.Json;

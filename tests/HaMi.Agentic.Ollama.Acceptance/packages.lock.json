@@ -22,12 +22,6 @@
           "Microsoft.Extensions.AI.Abstractions": "10.8.0"
         }
       },
-      "YamlDotNet": {
-        "type": "Direct",
-        "requested": "[16.3.0, )",
-        "resolved": "16.3.0",
-        "contentHash": "SgMOdxbz8X65z8hraIs6hOEdnkH6hESTAIUa7viEngHOYaH+6q5XJmwr1+yb9vJpNQ19hCQY69xbFsLtXpobQA=="
-      },
       "Stubble.Core": {
         "type": "Transitive",
         "resolved": "1.10.8",
@@ -37,6 +31,22 @@
         "type": "Transitive",
         "resolved": "10.0.13",
         "contentHash": "E4JC7KcY4j1yx9uy8tVsHlGThnwLdUWtUz6aLHCqbN/jbtwbwbZgnVEF9atUr/7ynFCbo8Rbij056Y9bWM9ALg=="
+      },
+      "YamlDotNet": {
+        "type": "Transitive",
+        "resolved": "16.3.0",
+        "contentHash": "SgMOdxbz8X65z8hraIs6hOEdnkH6hESTAIUa7viEngHOYaH+6q5XJmwr1+yb9vJpNQ19hCQY69xbFsLtXpobQA=="
+      },
+      "hami.agentic.acceptance": {
+        "type": "Project",
+        "dependencies": {
+          "HaMi.Agentic.Agents": "[1.0.0, )",
+          "HaMi.Agentic.Application": "[1.0.0, )",
+          "YamlDotNet": "[16.3.0, )"
+        }
+      },
+      "hami.agentic.agents": {
+        "type": "Project"
       },
       "hami.agentic.application": {
         "type": "Project",

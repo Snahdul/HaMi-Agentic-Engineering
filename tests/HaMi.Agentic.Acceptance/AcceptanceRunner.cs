@@ -4,7 +4,7 @@ using HaMi.Agentic.Application;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 
-namespace HaMi.Agentic.Ollama.Acceptance;
+namespace HaMi.Agentic.Acceptance;
 
 public static class AcceptanceRunner
 {

@@ -4,12 +4,8 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/HaMi.Agentic.Application/HaMi.Agentic.Application.csproj" />
+    <ProjectReference Include="../HaMi.Agentic.Acceptance/HaMi.Agentic.Acceptance.csproj" />
     <PackageReference Include="Microsoft.Extensions.AI" />
     <PackageReference Include="OllamaSharp" />
-    <PackageReference Include="YamlDotNet" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Update="Agents/*.yaml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
