@@ -320,7 +320,14 @@ public sealed class IntentRecognitionTests
         var result = Match(await new IntentRecognition(client).RecognizeAsync(Validate("weather"), Candidates, CancellationToken.None));
 
         Assert.IsInstanceOfType<IntentRecognized>(result);
-        StringAssert.Contains(client.Messages[0].Text, "Determine the user's goal");
+        // Verify the shipped template, not the wording of a particular prompt revision.
+        var asset = await File.ReadAllTextAsync(path);
+        var bodyStart = asset.IndexOf("system:" + Environment.NewLine, StringComparison.Ordinal);
+        Assert.IsGreaterThanOrEqualTo(0, bodyStart);
+        var expected = asset[(bodyStart + "system:".Length + Environment.NewLine.Length)..]
+            .Replace("{{ candidates }}", System.Text.Json.JsonSerializer.Serialize(Candidates), StringComparison.Ordinal)
+            .TrimEnd();
+        Assert.AreEqual(expected, client.Messages[0].Text);
         StringAssert.Contains(client.Messages[0].Text, Weather.Description);
     }
 
