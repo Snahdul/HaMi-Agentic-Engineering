@@ -9,7 +9,7 @@ namespace HaMi.Agentic.Ollama.Acceptance;
 public static class AcceptanceRunner
 {
     public static async Task<int> RunAsync(
-        IChatClient client, TimeSpan timeout, CancellationToken cancellationToken)
+        IChatClient client, TimeSpan timeout, CancellationToken cancellationToken, int? caseNumber = null)
     {
         AIAgent weather = new AcceptanceAgent("weather", "Provides current weather and forecasts.");
         AIAgent education = new AcceptanceAgent("education", "Explains concepts and supports learning.");
@@ -24,6 +24,12 @@ public static class AcceptanceRunner
             ("Kannst du mir beim Wetter helfen?", "clarification"),
             ("Implementiere einen C#-Taschenrechner.", "unsupported")
         ];
+
+        if (caseNumber is int selectedCase)
+        {
+            Console.WriteLine($"DIAGNOSTIC_CASE={selectedCase}");
+            cases = [cases[selectedCase - 1]];
+        }
 
         var application = new AgenticApplication(new AgentRouting(new IntentRecognition(client)));
         var passed = 0;
