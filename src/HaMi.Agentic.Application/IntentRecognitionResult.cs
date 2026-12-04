@@ -8,6 +8,7 @@ public union IntentRecognitionResult(
     UnsupportedIntent,
     NoAgentCandidates,
     InvalidAgentCandidates,
+    InvalidIntentPrompt,
     InvalidIntentResponse,
     IntentRecognitionFailed,
     IntentRecognitionCancelled);
@@ -17,6 +18,7 @@ public sealed record IntentClarificationRequired(string Question);
 public sealed record UnsupportedIntent(string Intent);
 public sealed record NoAgentCandidates;
 public sealed record InvalidAgentCandidates;
+public sealed record InvalidIntentPrompt;
 public sealed record InvalidIntentResponse;
 public sealed record IntentRecognitionFailed;
 public sealed record IntentRecognitionCancelled;
