@@ -106,12 +106,23 @@
         "resolved": "4.5.3",
         "contentHash": "2d9suQBg9VeZ9pAStOXLz6l7Co9olPnrb6PpMBadiOZ6ggQpDkKxYXV1Z86Z/7xRij/3/QnzmBEUJ5YgtR6WeQ=="
       },
+      "Stubble.Core": {
+        "type": "Transitive",
+        "resolved": "1.10.8",
+        "contentHash": "M7pXv3xz3TwhR8PJwieVncotjdC0w8AhviKPpGn2/DHlSNuTKTQdA5Ngmu3datOoeI2jXYEi3fhgncM7UueTWw=="
+      },
+      "YamlDotNet": {
+        "type": "Transitive",
+        "resolved": "16.3.0",
+        "contentHash": "SgMOdxbz8X65z8hraIs6hOEdnkH6hESTAIUa7viEngHOYaH+6q5XJmwr1+yb9vJpNQ19hCQY69xbFsLtXpobQA=="
+      },
       "hami.agentic.application": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Agents.AI.Abstractions": "[1.28.0, )",
           "Microsoft.Extensions.AI.Abstractions": "[10.11.0, )",
-          "Microsoft.Extensions.DependencyInjection": "[11.0.0, )"
+          "Microsoft.Extensions.DependencyInjection": "[11.0.0, )",
+          "Prompty.Core": "[2.1.0, )"
         }
       },
       "Microsoft.Agents.AI.Abstractions": {
@@ -134,6 +145,16 @@
         "requested": "[11.0.0, )",
         "resolved": "11.0.0",
         "contentHash": "KygQMITBDDPXw7+AAgdwQvVAaTXuDsc1iCAuvhO73ERxKX+d92cdbgZmpoYF7DIUq2hfs/yO2KD87uIreRy3MA=="
+      },
+      "Prompty.Core": {
+        "type": "CentralTransitive",
+        "requested": "[2.1.0, )",
+        "resolved": "2.1.0",
+        "contentHash": "uMcw59guGtLstZb8+eLlZOa8BNhdqMVU4mdrAa1WnQhNWYKz5HM4HqIENhTNNpVtmvotnxnFy+HCI1qdNByppA==",
+        "dependencies": {
+          "Stubble.Core": "1.10.8",
+          "YamlDotNet": "16.3.0"
+        }
       }
     }
   }
