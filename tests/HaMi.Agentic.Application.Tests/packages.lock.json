@@ -184,16 +184,6 @@
           "Prompty.Core": "[2.1.0, )"
         }
       },
-      "hami.agentic.console": {
-        "type": "Project",
-        "dependencies": {
-          "HaMi.Agentic.Agents": "[1.0.0, )",
-          "HaMi.Agentic.Application": "[1.0.0, )",
-          "Microsoft.Extensions.AI": "[10.11.0, )",
-          "Microsoft.Extensions.DependencyInjection": "[11.0.0, )",
-          "OllamaSharp": "[5.5.2, )"
-        }
-      },
       "Microsoft.Agents.AI": {
         "type": "CentralTransitive",
         "requested": "[1.28.0, )",
@@ -240,16 +230,6 @@
         "requested": "[11.0.0, )",
         "resolved": "11.0.0",
         "contentHash": "KygQMITBDDPXw7+AAgdwQvVAaTXuDsc1iCAuvhO73ERxKX+d92cdbgZmpoYF7DIUq2hfs/yO2KD87uIreRy3MA=="
-      },
-      "OllamaSharp": {
-        "type": "CentralTransitive",
-        "requested": "[5.5.2, )",
-        "resolved": "5.5.2",
-        "contentHash": "oI/dJ5xk9X2eAUSv0kvN26LtN900muLdmyFAIQLUkzOJZi4blIfQzPdkHWH8i5/Tf9SQVoc2pxTz3Tjfrp7qlQ==",
-        "dependencies": {
-          "Microsoft.Extensions.AI": "10.8.0",
-          "Microsoft.Extensions.AI.Abstractions": "10.8.0"
-        }
       },
       "Prompty.Core": {
         "type": "CentralTransitive",

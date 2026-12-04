@@ -10,6 +10,7 @@ namespace HaMi.Agentic.Application.Tests;
 public sealed class AgentExecutionTests
 {
     [TestMethod]
+    [Description("Only the authorized selected instance is invoked once with the unchanged validated input and supplied cancellation token, without run options, and returns the exact answer.")]
     public async Task Execute_AuthorizedSelection_PassesOriginalTextAndReturnsExactAnswer()
     {
         const string input = "Was ist eine Primzahl?\nBitte mit Beispiel.";
@@ -31,6 +32,7 @@ public sealed class AgentExecutionTests
     }
 
     [TestMethod]
+    [Description("An empty authorization set or a different instance with the same ID produces AgentExecutionNotAuthorized without executing any agent.")]
     [DataRow(false)]
     [DataRow(true)]
     public async Task Execute_NoAuthorizedInstance_NeverRunsEvenWithSameId(bool sameId)
@@ -45,6 +47,7 @@ public sealed class AgentExecutionTests
     }
 
     [TestMethod]
+    [Description("A previously cancelled request produces AgentExecutionCancelled without executing an agent, regardless of authorization.")]
     [DataRow(false)]
     [DataRow(true)]
     public async Task Execute_PreCancelled_DoesNotRun(bool authorized)
@@ -59,6 +62,7 @@ public sealed class AgentExecutionTests
     }
 
     [TestMethod]
+    [Description("Missing, incomplete, empty, blank, incorrectly structured, tool-containing or reasoning-only agent responses produce InvalidAgentExecutionResponse after one invocation.")]
     [DataRow("null")]
     [DataRow("no-finish")]
     [DataRow("length")]
@@ -91,6 +95,7 @@ public sealed class AgentExecutionTests
     }
 
     [TestMethod]
+    [Description("Reasoning content is excluded from the returned answer; text fragments are concatenated in their original order after exactly one invocation.")]
     public async Task Execute_ReasoningIsNotReturnedAsAnswer()
     {
         var response = new AgentResponse(new ChatMessage(ChatRole.Assistant,
@@ -103,6 +108,7 @@ public sealed class AgentExecutionTests
     }
 
     [TestMethod]
+    [Description("An execution failure or cancellation unrelated to the supplied token produces AgentExecutionFailed after one invocation, without retry.")]
     [DataRow(false)]
     [DataRow(true)]
     public async Task Execute_FailureOrUnrequestedCancellation_NoRetry(bool cancellation)
@@ -116,6 +122,7 @@ public sealed class AgentExecutionTests
     }
 
     [TestMethod]
+    [Description("Cancellation during execution produces AgentExecutionCancelled whether the agent signals cancellation or returns a late answer, without retry.")]
     [DataRow(false)]
     [DataRow(true)]
     public async Task Execute_CancellationDuringRun_WinsOverReturnedAnswer(bool throws)

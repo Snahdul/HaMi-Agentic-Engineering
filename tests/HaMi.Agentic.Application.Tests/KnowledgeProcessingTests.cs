@@ -12,6 +12,7 @@ namespace HaMi.Agentic.Application.Tests;
 public sealed class KnowledgeProcessingTests
 {
     [TestMethod]
+    [Description("The shared application registration routes unchanged input to the native Knowledge or Assistance agent with the correct instructions and no tools; success, denied authorization, cancellation, provider failure and invalid responses retain their distinct results and expected call counts.")]
     [DataRow("success")]
     [DataRow("denied")]
     [DataRow("pre-cancelled")]
@@ -30,11 +31,7 @@ public sealed class KnowledgeProcessingTests
         using var client = new ScriptedClient(answer, scenario, cts, isAssistance ? "assistance" : "knowledge");
         var services = new ServiceCollection();
         services.AddSingleton<IChatClient>(client);
-        services.AddSingleton<IntentRecognition>();
-        services.AddSingleton<AgentRouting>();
-        services.AddSingleton<AgenticApplication>();
-        services.AddSingleton<AgentExecution>();
-        services.AddSingleton<AgenticProcessing>();
+        services.AddAgenticApplication();
         services.AddKnowledgeAgent();
         services.AddAssistanceAgent();
         using var provider = services.BuildServiceProvider();

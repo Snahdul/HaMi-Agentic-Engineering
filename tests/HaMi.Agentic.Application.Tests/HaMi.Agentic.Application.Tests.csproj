@@ -2,6 +2,5 @@
   <ItemGroup>
     <ProjectReference Include="../../src/HaMi.Agentic.Application/HaMi.Agentic.Application.csproj" />
     <ProjectReference Include="../../src/HaMi.Agentic.Agents/HaMi.Agentic.Agents.csproj" />
-    <ProjectReference Include="../../src/HaMi.Agentic.Console/HaMi.Agentic.Console.csproj" />
   </ItemGroup>
 </Project>
