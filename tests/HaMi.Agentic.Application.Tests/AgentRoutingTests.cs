@@ -37,7 +37,7 @@ public sealed class AgentRoutingTests
 
         Assert.IsInstanceOfType<AgentSelected>(result);
         Assert.AreSame(offered.Single(agent => agent.Id == id), ((AgentSelected)result).Agent);
-        Assert.AreEqual("test intent", ((AgentSelected)result).Intent);
+        Assert.AreEqual(text, ((AgentSelected)result).Input.Text);
         Assert.AreEqual(1, client.Calls);
         Assert.HasCount(2, client.Messages);
         foreach (var agent in offered)
@@ -95,7 +95,7 @@ public sealed class AgentRoutingTests
 
     [TestMethod]
     [TestCategory("Integration")]
-    [Description("Nonselection outcomes from intent recognition remain distinct and never produce an agent.")]
+    [Description("Obsolete business outcomes and technical failures cannot produce an agent.")]
     [DataRow("unknown")]
     [DataRow("clarification")]
     [DataRow("unsupported")]
@@ -121,8 +121,6 @@ public sealed class AgentRoutingTests
 
         object expected = scenario switch
         {
-            "clarification" => new IntentClarificationRequired("Which?"),
-            "unsupported" => new UnsupportedIntent("other"),
             "client-failure" => new IntentRecognitionFailed(),
             "cancel" => new IntentRecognitionCancelled(),
             "prompt" => new InvalidIntentPrompt(),
@@ -134,7 +132,7 @@ public sealed class AgentRoutingTests
 
     private static string Selected(string id) => JsonSerializer.Serialize(new
     {
-        status = "selected", intent = "test intent", candidateId = id, question = ""
+        route = id
     });
 
     private static ValidatedInput Validate(string text) => ValidatedInput.Create(new TextReceived(text)) switch
@@ -146,8 +144,6 @@ public sealed class AgentRoutingTests
     private static object Match(AgentRoutingResult result) => result switch
     {
         AgentSelected selected => selected,
-        IntentClarificationRequired clarification => clarification,
-        UnsupportedIntent unsupported => unsupported,
         NoAgentCandidates none => none,
         InvalidAgentCandidates invalid => invalid,
         InvalidIntentPrompt invalid => invalid,

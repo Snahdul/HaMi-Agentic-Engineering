@@ -37,9 +37,7 @@ public sealed class AgentRouting(IntentRecognition recognition)
         return proposal switch
         {
             IntentRecognized recognized => new AgentSelected(
-                recognized.Intent, offered[Array.IndexOf(candidates, recognized.Candidate)]),
-            IntentClarificationRequired clarification => clarification,
-            UnsupportedIntent unsupported => unsupported,
+                input, offered[Array.IndexOf(candidates, recognized.Candidate)]),
             NoAgentCandidates none => none,
             InvalidAgentCandidates invalid => invalid,
             InvalidIntentPrompt invalid => invalid,

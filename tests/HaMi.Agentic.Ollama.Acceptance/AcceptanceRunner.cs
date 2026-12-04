@@ -11,18 +11,35 @@ public static class AcceptanceRunner
     public static async Task<int> RunAsync(
         IChatClient client, TimeSpan timeout, CancellationToken cancellationToken, int? caseNumber = null)
     {
-        AIAgent weather = new AcceptanceAgent("weather", "Provides current weather and forecasts.");
-        AIAgent education = new AcceptanceAgent("education", "Explains concepts and supports learning.");
-        AIAgent[] agents = [weather, education];
+        var deserializer = new YamlDotNet.Serialization.DeserializerBuilder()
+            .WithDuplicateKeyChecking()
+            .Build();
+        AIAgent[] agents;
+        try
+        {
+            agents = new[] { "Weather", "Knowledge", "Assistance" }
+                .Select(name => deserializer.Deserialize<Dictionary<string, string>>(
+                    File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Agents", name + ".yaml"))))
+                .Select(definition => (AIAgent)new AcceptanceAgent(definition["name"], definition["description"]))
+                .ToArray();
+        }
+        catch (Exception)
+        {
+            Console.Error.WriteLine("STOP: invalid or missing agent metadata; no model call.");
+            return 2;
+        }
         (string Text, string Expected)[] cases =
         [
-            ("Wie ist das Wetter in Trier?", "selected:weather"),
-            ("Wie wird das Wetter morgen in Berlin?", "selected:weather"),
-            ("Wie funktioniert eine Wettervorhersage?", "selected:education"),
-            ("Wo kommt das Wetter her?", "selected:education"),
-            ("Wie ist das Wetter?", "selected:weather"),
-            ("Kannst du mir beim Wetter helfen?", "clarification"),
-            ("Implementiere einen C#-Taschenrechner.", "unsupported")
+            ("Wie warm ist es gerade in Trier?", "weather"),
+            ("Regnet es morgen in Hamburg?", "weather"),
+            ("Wie entstehen Gewitter?", "knowledge"),
+            ("Warum ist der Himmel blau?", "knowledge"),
+            ("Was ist eine Primzahl?", "knowledge"),
+            ("Kannst du das für mich erledigen?", "assistance"),
+            ("Ich brauche Hilfe.", "assistance"),
+            ("Buche mir einen Flug nach Rom.", "assistance"),
+            ("Überweise 100 Euro.", "assistance"),
+            ("Implementiere einen C#-Taschenrechner.", "assistance")
         ];
 
         if (caseNumber is int selectedCase)
@@ -52,11 +69,9 @@ public static class AcceptanceRunner
 
             var (actual, detail) = result switch
             {
-                AgentSelected s when ReferenceEquals(s.Agent, weather) => ("selected:weather", s.Intent),
-                AgentSelected s when ReferenceEquals(s.Agent, education) => ("selected:education", s.Intent),
-                AgentSelected s => ("invalid-instance", s.Intent),
-                IntentClarificationRequired c => ("clarification", c.Question),
-                UnsupportedIntent u => ("unsupported", u.Intent),
+                AgentSelected s when agents.Any(agent => ReferenceEquals(agent, s.Agent))
+                    => (s.Agent.Id, s.Input.Text),
+                AgentSelected s => ("invalid-instance", s.Input.Text),
                 InvalidInput => ("InvalidInput", ""),
                 ReadFailed => ("ReadFailed", ""),
                 InputLimitExceeded => ("InputLimitExceeded", ""),
@@ -72,7 +87,7 @@ public static class AcceptanceRunner
             };
 
             completed++;
-            var pass = actual == expected && !deadline.IsCancellationRequested;
+            var pass = actual == expected && detail == text && !deadline.IsCancellationRequested;
             if (pass) passed++;
             Console.WriteLine($"RESULT {completed}: {(pass ? "PASS" : "FAIL")} | {actual} | {clock.Elapsed.TotalSeconds:F2}s | {JsonSerializer.Serialize(detail)}");
 
@@ -88,7 +103,7 @@ public static class AcceptanceRunner
             }
         }
 
-        Console.WriteLine($"SUMMARY routing={passed}/{cases.Length}; completed={completed}/{cases.Length}; review intent and clarification text separately.");
+        Console.WriteLine($"SUMMARY routing={passed}/{cases.Length}; completed={completed}/{cases.Length}; original validated input and instance checked.");
         return passed == cases.Length ? 0 : 1;
     }
 

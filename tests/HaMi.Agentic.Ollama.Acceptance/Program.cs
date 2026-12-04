@@ -6,9 +6,9 @@ using System.Text.Json;
 if (args.Length is < 1 or > 3 ||
     args[0] is not ("llama3.2:latest" or "granite4.1:8b" or "granite4.2:8b" or "phi4:latest") ||
     (args.Length >= 2 && (!int.TryParse(args[1], out _) || int.Parse(args[1]) is < 1 or > 3600)) ||
-    (args.Length == 3 && (!int.TryParse(args[2], out _) || int.Parse(args[2]) is < 1 or > 7)))
+    (args.Length == 3 && (!int.TryParse(args[2], out _) || int.Parse(args[2]) is < 1 or > 10)))
 {
-    Console.Error.WriteLine("Usage: <installed-model> [timeout-seconds: 1..3600] [case: 1..7]");
+    Console.Error.WriteLine("Usage: <installed-model> [timeout-seconds: 1..3600] [case: 1..10]");
     return 2;
 }
 

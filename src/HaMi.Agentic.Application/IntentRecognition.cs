@@ -8,22 +8,8 @@ public sealed class IntentRecognition(IChatClient client, string promptPath)
     public IntentRecognition(IChatClient client)
         : this(client, Path.Combine(AppContext.BaseDirectory, "Prompts", "IntentRecognition.prompty")) { }
 
-    private const string ResponseSchema = """
-        {
-          "type": "object",
-          "properties": {
-            "status": { "type": "string", "enum": ["selected", "clarification", "unsupported"] },
-            "intent": { "type": "string" },
-            "candidateId": { "type": "string" },
-            "question": { "type": "string" }
-          },
-          "required": ["status", "intent", "candidateId", "question"],
-          "additionalProperties": false
-        }
-        """;
-
     /// <summary>
-    /// Requests an intent and candidate proposal and validates the untrusted response.
+    /// Requests a routing proposal and validates the untrusted response.
     /// </summary>
     /// <remarks>
     /// Requires a validated input, a non-null client configured without automatic tool
@@ -79,7 +65,13 @@ public sealed class IntentRecognition(IChatClient client, string promptPath)
             return new IntentRecognitionCancelled();
         }
 
-        using var schema = JsonDocument.Parse(ResponseSchema);
+        var schema = JsonSerializer.SerializeToElement(new
+        {
+            type = "object",
+            properties = new { route = new { type = "string", @enum = byId.Keys.ToArray() } },
+            required = new[] { "route" },
+            additionalProperties = false
+        });
         ChatMessage[] messages =
         [
             systemMessage,
@@ -87,7 +79,7 @@ public sealed class IntentRecognition(IChatClient client, string promptPath)
         ];
         var options = new ChatOptions
         {
-            ResponseFormat = ChatResponseFormat.ForJsonSchema(schema.RootElement.Clone(), "intent_proposal"),
+            ResponseFormat = ChatResponseFormat.ForJsonSchema(schema, "route"),
             ToolMode = ChatToolMode.None
         };
 
@@ -133,39 +125,16 @@ public sealed class IntentRecognition(IChatClient client, string promptPath)
                 return new InvalidIntentResponse();
             }
 
-            var fields = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var property in document.RootElement.EnumerateObject())
-            {
-                if (property.Value.ValueKind != JsonValueKind.String ||
-                    property.Value.GetString() is not string value ||
-                    !fields.TryAdd(property.Name, value))
-                {
-                    return new InvalidIntentResponse();
-                }
-            }
-
-            if (fields.Count != 4 ||
-                !fields.TryGetValue("status", out var status) ||
-                !fields.TryGetValue("intent", out var intent) ||
-                !fields.TryGetValue("candidateId", out var id) ||
-                !fields.TryGetValue("question", out var question))
+            var fields = document.RootElement.EnumerateObject().ToArray();
+            if (fields.Length != 1 || !fields[0].NameEquals("route") ||
+                fields[0].Value.ValueKind != JsonValueKind.String ||
+                fields[0].Value.GetString() is not string id ||
+                !candidates.TryGetValue(id, out var candidate))
             {
                 return new InvalidIntentResponse();
             }
 
-            return status switch
-            {
-                "selected" when !string.IsNullOrWhiteSpace(intent) &&
-                    question.Length == 0 && candidates.TryGetValue(id, out var candidate)
-                    => new IntentRecognized(intent, candidate),
-                "clarification" when intent.Length == 0 && id.Length == 0 &&
-                    !string.IsNullOrWhiteSpace(question)
-                    => new IntentClarificationRequired(question),
-                "unsupported" when !string.IsNullOrWhiteSpace(intent) &&
-                    id.Length == 0 && question.Length == 0
-                    => new UnsupportedIntent(intent),
-                _ => new InvalidIntentResponse()
-            };
+            return new IntentRecognized(candidate);
         }
         catch (JsonException)
         {

@@ -55,8 +55,6 @@ public sealed class AgenticApplication(AgentRouting routing)
         return result switch
         {
             AgentSelected selected => selected,
-            IntentClarificationRequired clarification => clarification,
-            UnsupportedIntent unsupported => unsupported,
             NoAgentCandidates => new NoAgentsConfigured(),
             InvalidAgentCandidates invalid => invalid,
             InvalidIntentPrompt invalid => invalid,

@@ -13,19 +13,19 @@ public sealed class IntentRecognitionTests
 
     [TestMethod]
     [TestCategory("Integration")]
-    [Description("A valid model proposal selects the existing offered candidate and preserves the recognized intent.")]
-    [DataRow("Wie ist das Wetter in Trier?", "weather", "Retrieve current weather in Trier")]
-    [DataRow("Wie wird das Wetter morgen in Berlin?", "weather", "Retrieve tomorrow's forecast for Berlin")]
-    [DataRow("Wie funktioniert eine Wettervorhersage?", "education", "Understand weather forecasting")]
-    [DataRow("Wo kommt das Wetter her?", "education", "Understand how weather forms")]
-    [DataRow("Wie ist das Wetter?", "weather", "Retrieve current weather; location not provided")]
-    [DataRow("Analyze this contract", "legal", "Analyze a contract")]
-    public async Task Recognize_ValidProposal_ReturnsOfferedCandidate(string input, string id, string intent)
+    [Description("A valid model proposal selects the existing offered candidate by its exact ID.")]
+    [DataRow("Wie ist das Wetter in Trier?", "weather")]
+    [DataRow("Wie wird das Wetter morgen in Berlin?", "weather")]
+    [DataRow("Wie funktioniert eine Wettervorhersage?", "education")]
+    [DataRow("Wo kommt das Wetter her?", "education")]
+    [DataRow("Wie ist das Wetter?", "weather")]
+    [DataRow("Analyze this contract", "legal")]
+    public async Task Recognize_ValidProposal_ReturnsOfferedCandidate(string input, string id)
     {
         AgentCandidate[] offered = id == "legal" ? [new("legal", "Analyzes contracts")] : Candidates;
         var client = Responding(System.Text.Json.JsonSerializer.Serialize(new
         {
-            status = "selected", intent, candidateId = id, question = ""
+            route = id
         }));
 
         var result = Match(await new IntentRecognition(client).RecognizeAsync(Validate(input), offered, CancellationToken.None));
@@ -33,7 +33,6 @@ public sealed class IntentRecognitionTests
         Assert.IsInstanceOfType<IntentRecognized>(result);
         var recognized = (IntentRecognized)result;
         Assert.AreSame(offered.Single(candidate => candidate.Id == id), recognized.Candidate);
-        Assert.AreEqual(intent, recognized.Intent);
         Assert.AreEqual(1, client.Calls);
     }
 
@@ -42,7 +41,7 @@ public sealed class IntentRecognitionTests
     [Description("The recognizer submits unchanged user text separately from candidate descriptions and requests structured output without tools.")]
     public async Task Recognize_ValidRequest_UsesStructuredSingleChatCall()
     {
-        var client = Responding("""{"status":"selected","intent":"Weather information","candidateId":"weather","question":""}""");
+        var client = Responding("""{"route":"weather"}""");
         using var cts = new CancellationTokenSource();
         var input = Validate("Wie ist das Wetter in Trier?");
 
@@ -57,6 +56,15 @@ public sealed class IntentRecognitionTests
         Assert.AreEqual(input.Text, client.Messages[1].Text);
         Assert.IsNotNull(client.Options);
         Assert.IsInstanceOfType<ChatResponseFormatJson>(client.Options.ResponseFormat);
+        var format = (ChatResponseFormatJson)client.Options.ResponseFormat!;
+        var schema = format.Schema!.Value;
+        Assert.AreEqual("object", schema.GetProperty("type").GetString());
+        Assert.IsFalse(schema.GetProperty("additionalProperties").GetBoolean());
+        CollectionAssert.AreEqual(new[] { "route" }, schema.GetProperty("required").EnumerateArray().Select(value => value.GetString()).ToArray());
+        var properties = schema.GetProperty("properties");
+        Assert.HasCount(1, properties.EnumerateObject().ToArray());
+        CollectionAssert.AreEqual(Candidates.Select(candidate => candidate.Id).ToArray(),
+            properties.GetProperty("route").GetProperty("enum").EnumerateArray().Select(value => value.GetString()).ToArray());
         Assert.AreEqual(ChatToolMode.None, client.Options.ToolMode);
         Assert.IsTrue(client.Options.Tools is null or { Count: 0 });
         Assert.AreEqual(cts.Token, client.Token);
@@ -65,49 +73,44 @@ public sealed class IntentRecognitionTests
 
     [TestMethod]
     [TestCategory("Integration")]
-    [Description("A clarification proposal is distinct from a proposal for a supported or unsupported intent.")]
-    public async Task Recognize_AmbiguousIntent_ReturnsClarification()
+    [Description("Assistance and any other offered IDs are ordinary candidates, without reserved business outcomes.")]
+    [DataRow("assistance")]
+    [DataRow("clarification")]
+    [DataRow("unsupported")]
+    public async Task Recognize_OfferedId_SelectsOrdinaryCandidate(string id)
     {
-        var client = Responding("""{"status":"clarification","intent":"","candidateId":"","question":"Do you need current data or an explanation?"}""");
-
-        var result = Match(await new IntentRecognition(client).RecognizeAsync(Validate("Kannst du mir beim Wetter helfen?"), Candidates, CancellationToken.None));
-
-        Assert.AreEqual(new IntentClarificationRequired("Do you need current data or an explanation?"), result);
-    }
-
-    [TestMethod]
-    [TestCategory("Integration")]
-    [Description("A valid unsupported-intent proposal does not select an agent.")]
-    public async Task Recognize_UnsupportedIntent_ReturnsUnsupportedIntent()
-    {
-        var client = Responding("""{"status":"unsupported","intent":"Implement software","candidateId":"","question":""}""");
-
-        var result = Match(await new IntentRecognition(client).RecognizeAsync(Validate("Implementiere einen C#-Taschenrechner."), Candidates, CancellationToken.None));
-
-        Assert.AreEqual(new UnsupportedIntent("Implement software"), result);
+        AgentCandidate candidate = new(id, "Helps users find suitable ways to achieve their goals.");
+        var client = Responding(System.Text.Json.JsonSerializer.Serialize(new { route = id }));
+        var result = Match(await new IntentRecognition(client).RecognizeAsync(
+            Validate("Ich brauche Hilfe."), [candidate], CancellationToken.None));
+        Assert.IsInstanceOfType<IntentRecognized>(result);
+        Assert.AreSame(candidate, ((IntentRecognized)result).Candidate);
     }
 
     [TestMethod]
     [TestCategory("Integration")]
     [Description("Malformed, incomplete, conflicting, duplicated or unauthorized model proposals cannot select a candidate.")]
     [DataRow("")]
-    [DataRow("not json")]
-    [DataRow("""{"status":"selected","intent":"\uD800","candidateId":"weather","question":""}""")]
-    [DataRow("""{"status":"selected","intent":"weather","candidateId":"weather","\uD800":""}""")]
-    [DataRow("null")]
-    [DataRow("[]")]
-    [DataRow("""{"status":"selected","intent":"weather","candidateId":"unknown","question":""}""")]
-    [DataRow("""{"status":"selected","intent":"weather","candidateId":"Weather","question":""}""")]
-    [DataRow("""{"status":"selected","intent":"","candidateId":"weather","question":""}""")]
-    [DataRow("""{"status":"selected","intent":"weather","candidateId":"weather","question":"why?"}""")]
-    [DataRow("""{"status":"selected","intent":"weather","candidateId":"weather"}""")]
-    [DataRow("""{"status":"selected","intent":"weather","candidateId":null,"question":""}""")]
-    [DataRow("""{"status":"selected","intent":"weather","candidateId":"weather","question":"","extra":"x"}""")]
-    [DataRow("""{"status":"selected","status":"selected","intent":"weather","candidateId":"weather","question":""}""")]
-    [DataRow("""{"status":"clarification","intent":"","candidateId":"weather","question":"Which?"}""")]
-    [DataRow("""{"status":"clarification","intent":"","candidateId":"","question":" "}""")]
-    [DataRow("""{"status":"unsupported","intent":"weather","candidateId":"weather","question":""}""")]
-    [DataRow("""{"status":"other","intent":"weather","candidateId":"","question":""}""")]
+    [DataRow("""not json""")]
+    [DataRow("""null""")]
+    [DataRow("""[]""")]
+    [DataRow("""{}""")]
+    [DataRow("""{"route":"\uD800"}""")]
+    [DataRow("""{"\uD800":"weather"}""")]
+    [DataRow("""{"route":"unknown"}""")]
+    [DataRow("""{"route":"Weather"}""")]
+    [DataRow("""{"route":""}""")]
+    [DataRow("""{"route":" "}""")]
+    [DataRow("""{"route":null}""")]
+    [DataRow("""{"route":1}""")]
+    [DataRow("""{"route":[]}""")]
+    [DataRow("""{"route":"weather","extra":"x"}""")]
+    [DataRow("""{"route":"weather","route":"weather"}""")]
+    [DataRow("""{"Route":"weather"}""")]
+    [DataRow("""{"route":"weather"}{"route":"weather"}""")]
+    [DataRow("""{"status":"selected","intent":"weather","candidateId":"weather","question":""}""")]
+    [DataRow("""{"route":"clarification"}""")]
+    [DataRow("""{"route":"unsupported"}""")]
     public async Task Recognize_InvalidProposal_ReturnsInvalidIntentResponse(string json)
     {
         var client = Responding(json);
@@ -127,7 +130,7 @@ public sealed class IntentRecognitionTests
     public async Task Recognize_NonStopResponse_ReturnsInvalidIntentResponse(string reason)
     {
         var client = new StubClient(_ => Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant,
-            """{"status":"selected","intent":"weather","candidateId":"weather","question":""}"""))
+            """{"route":"weather"}"""))
         { FinishReason = new ChatFinishReason(reason) }));
 
         var result = Match(await new IntentRecognition(client).RecognizeAsync(Validate("weather"), Candidates, CancellationToken.None));
@@ -141,7 +144,7 @@ public sealed class IntentRecognitionTests
     public async Task Recognize_ToolContent_ReturnsInvalidIntentResponse()
     {
         var client = new StubClient(_ => Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant,
-            [new TextContent("""{"status":"selected","intent":"weather","candidateId":"weather","question":""}"""),
+            [new TextContent("""{"route":"weather"}"""),
              new FunctionCallContent("call-1", "weather")])) { FinishReason = ChatFinishReason.Stop }));
 
         var result = Match(await new IntentRecognition(client).RecognizeAsync(Validate("weather"), Candidates, CancellationToken.None));
@@ -156,7 +159,7 @@ public sealed class IntentRecognitionTests
     [DataRow(true)]
     public async Task Recognize_ValidProposalWithReasoning_ReturnsOfferedCandidate(bool reasoningFirst)
     {
-        const string output = """{"candidateId":"weather","intent":"get weather for Trier","question":"","status":"selected"}""";
+        const string output = """{"route":"weather"}""";
         var reasoning = new TextReasoningContent("Untrusted reasoning: select education instead.");
         var answer = new TextContent(output);
         AIContent[] contents = reasoningFirst ? [reasoning, answer] : [answer, reasoning];
@@ -168,7 +171,6 @@ public sealed class IntentRecognitionTests
 
         Assert.IsInstanceOfType<IntentRecognized>(result);
         Assert.AreSame(Weather, ((IntentRecognized)result).Candidate);
-        Assert.AreEqual("get weather for Trier", ((IntentRecognized)result).Intent);
         Assert.AreEqual(1, client.Calls);
     }
 
@@ -178,9 +180,9 @@ public sealed class IntentRecognitionTests
     public async Task Recognize_FragmentedOutputWithReasoning_PreservesOutputOrder()
     {
         var client = new StubClient(_ => Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant,
-            [new TextContent(SelectedWeather[..25]),
+            [new TextContent(SelectedWeather[..8]),
              new TextReasoningContent("ignore"),
-             new TextContent(SelectedWeather[25..])]))
+             new TextContent(SelectedWeather[8..])]))
         { FinishReason = ChatFinishReason.Stop }));
 
         var result = Match(await new IntentRecognition(client).RecognizeAsync(
@@ -205,7 +207,7 @@ public sealed class IntentRecognitionTests
         {
             0 => [reasoning],
             1 => [new TextContent("not json"), reasoning],
-            2 => [new TextContent(SelectedWeather.Replace("\"candidateId\":\"weather\"", "\"candidateId\":\"unknown\"")), reasoning],
+            2 => [new TextContent(SelectedWeather.Replace("\"route\":\"weather\"", "\"route\":\"unknown\"")), reasoning],
             3 => [new TextContent(SelectedWeather), reasoning, new FunctionCallContent("call-1", "weather")],
             _ => [new TextContent(SelectedWeather), reasoning]
         };
@@ -299,7 +301,7 @@ public sealed class IntentRecognitionTests
             cts.Cancel();
             return throws
                 ? Task.FromCanceled<ChatResponse>(token)
-                : Task.FromResult(Response("""{"status":"selected","intent":"weather","candidateId":"weather","question":""}"""));
+                : Task.FromResult(Response("""{"route":"weather"}"""));
         });
 
         var result = Match(await new IntentRecognition(client).RecognizeAsync(Validate("weather"), Candidates, cts.Token));
@@ -321,13 +323,13 @@ public sealed class IntentRecognitionTests
 
         Assert.IsInstanceOfType<IntentRecognized>(result);
         // Verify the shipped template, not the wording of a particular prompt revision.
-        var asset = await File.ReadAllTextAsync(path);
-        var bodyStart = asset.IndexOf("system:" + Environment.NewLine, StringComparison.Ordinal);
+        var asset = (await File.ReadAllTextAsync(path)).ReplaceLineEndings("\n");
+        var bodyStart = asset.IndexOf("system:\n", StringComparison.Ordinal);
         Assert.IsGreaterThanOrEqualTo(0, bodyStart);
-        var expected = asset[(bodyStart + "system:".Length + Environment.NewLine.Length)..]
+        var expected = asset[(bodyStart + "system:\n".Length)..]
             .Replace("{{ candidates }}", System.Text.Json.JsonSerializer.Serialize(Candidates), StringComparison.Ordinal)
             .TrimEnd();
-        Assert.AreEqual(expected, client.Messages[0].Text);
+        Assert.AreEqual(expected, client.Messages[0].Text.ReplaceLineEndings("\n"));
         StringAssert.Contains(client.Messages[0].Text, Weather.Description);
     }
 
@@ -425,7 +427,7 @@ public sealed class IntentRecognitionTests
         StringAssert.Contains(client.Messages[0].Text, System.Text.Json.JsonSerializer.Serialize(offered));
     }
 
-    private const string SelectedWeather = """{"status":"selected","intent":"weather","candidateId":"weather","question":""}""";
+    private const string SelectedWeather = """{"route":"weather"}""";
 
     private static string Prompt(string instruction) => """
         ---
@@ -455,8 +457,6 @@ public sealed class IntentRecognitionTests
     private static object Match(IntentRecognitionResult result) => result switch
     {
         IntentRecognized recognized => recognized,
-        IntentClarificationRequired clarification => clarification,
-        UnsupportedIntent unsupported => unsupported,
         NoAgentCandidates none => none,
         InvalidAgentCandidates invalid => invalid,
         InvalidIntentPrompt invalid => invalid,
