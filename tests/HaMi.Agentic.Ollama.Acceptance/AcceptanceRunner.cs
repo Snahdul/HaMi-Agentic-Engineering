@@ -107,7 +107,7 @@ public static class AcceptanceRunner
         return passed == cases.Length ? 0 : 1;
     }
 
-    private sealed class AcceptanceAgent(string id, string description) : AIAgent
+    internal sealed class AcceptanceAgent(string id, string description) : AIAgent
     {
         protected override string IdCore => id;
         public override string Name => id;
