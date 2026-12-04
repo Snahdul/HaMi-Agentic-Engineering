@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Agents.AI" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <EmbeddedResource Include="Prompts/Knowledge.instructions.txt" LogicalName="Knowledge.instructions.txt" />
+    <EmbeddedResource Include="Prompts/Assistance.instructions.txt" LogicalName="Assistance.instructions.txt" />
+  </ItemGroup>
+</Project>
