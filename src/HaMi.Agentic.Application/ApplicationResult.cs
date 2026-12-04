@@ -8,4 +8,13 @@ public union ApplicationResult(
     MissingInput,
     BlankInput,
     NoAgentsConfigured,
-    AgentSelectionRequired);
+    AgentSelected,
+    IntentClarificationRequired,
+    UnsupportedIntent,
+    InvalidAgentCandidates,
+    InvalidIntentPrompt,
+    InvalidIntentResponse,
+    IntentRecognitionFailed,
+    IntentRecognitionCancelled);
+
+public sealed record NoAgentsConfigured;

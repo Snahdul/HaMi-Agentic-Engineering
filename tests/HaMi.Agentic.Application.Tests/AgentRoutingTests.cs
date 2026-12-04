@@ -10,8 +10,8 @@ namespace HaMi.Agentic.Application.Tests;
 [TestCategory("Contract")]
 public sealed class AgentRoutingTests
 {
-    private static readonly AIAgent Weather = new StubAgent("weather", "Provides current weather and forecasts.");
-    private static readonly AIAgent Education = new StubAgent("education", "Explains concepts and supports learning.");
+    private static readonly AIAgent Weather = new RoutingTestAgent("weather", "Provides current weather and forecasts.");
+    private static readonly AIAgent Education = new RoutingTestAgent("education", "Explains concepts and supports learning.");
     private static readonly AIAgent[] Agents = [Weather, Education];
 
     [TestMethod]
@@ -23,14 +23,14 @@ public sealed class AgentRoutingTests
     [DataRow("Explain this contract", "legal")]
     public async Task Route_DiProvidedAgents_ReturnsExactSelectedInstance(string text, string id)
     {
-        AIAgent legal = new StubAgent("legal", "Analyzes contracts.");
+        AIAgent legal = new RoutingTestAgent("legal", "Analyzes contracts.");
         var services = new ServiceCollection();
         services.AddSingleton<AIAgent>(Education);
         services.AddSingleton<AIAgent>(Weather);
         services.AddKeyedSingleton<AIAgent>("legal-registration", legal);
         using var provider = services.BuildServiceProvider();
         AIAgent[] offered = [.. provider.GetServices<AIAgent>(), provider.GetRequiredKeyedService<AIAgent>("legal-registration")];
-        using var client = new StubClient(Selected(id));
+        using var client = new RoutingTestClient(Selected(id));
         var router = new AgentRouting(new IntentRecognition(client));
 
         var result = Match(await router.RouteAsync(Validate(text), offered, CancellationToken.None));
@@ -53,7 +53,7 @@ public sealed class AgentRoutingTests
     [Description("An empty snapshot produces NoAgentCandidates without contacting a model.")]
     public async Task Route_NoAgents_ReturnsNoAgentCandidates()
     {
-        using var client = new StubClient(Selected("weather"));
+        using var client = new RoutingTestClient(Selected("weather"));
         var result = Match(await new AgentRouting(new IntentRecognition(client)).RouteAsync(Validate("weather"), [], CancellationToken.None));
         Assert.AreEqual(new NoAgentCandidates(), result);
         Assert.AreEqual(0, client.Calls);
@@ -69,11 +69,11 @@ public sealed class AgentRoutingTests
     {
         AIAgent[] offered = scenario switch
         {
-            0 => [Weather, new StubAgent("weather", "Other")],
-            1 => [new StubAgent("missing", null)],
-            _ => [new StubAgent("blank", " ")]
+            0 => [Weather, new RoutingTestAgent("weather", "Other")],
+            1 => [new RoutingTestAgent("missing", null)],
+            _ => [new RoutingTestAgent("blank", " ")]
         };
-        using var client = new StubClient(Selected("weather"));
+        using var client = new RoutingTestClient(Selected("weather"));
         var result = Match(await new AgentRouting(new IntentRecognition(client)).RouteAsync(Validate("weather"), offered, CancellationToken.None));
         Assert.AreEqual(new InvalidAgentCandidates(), result);
         Assert.AreEqual(0, client.Calls);
@@ -86,8 +86,8 @@ public sealed class AgentRoutingTests
     {
         using var cts = new CancellationTokenSource();
         cts.Cancel();
-        using var client = new StubClient(Selected("weather"));
-        AIAgent[] offered = [new StubAgent("weather", null, true)];
+        using var client = new RoutingTestClient(Selected("weather"));
+        AIAgent[] offered = [new RoutingTestAgent("weather", null, true)];
         var result = Match(await new AgentRouting(new IntentRecognition(client)).RouteAsync(Validate("weather"), offered, cts.Token));
         Assert.AreEqual(new IntentRecognitionCancelled(), result);
         Assert.AreEqual(0, client.Calls);
@@ -106,7 +106,7 @@ public sealed class AgentRoutingTests
     public async Task Route_Nonselection_PreservesResult(string scenario)
     {
         using var cts = new CancellationTokenSource();
-        using var client = new StubClient(scenario switch
+        using var client = new RoutingTestClient(scenario switch
         {
             "unknown" => Selected("other"),
             "clarification" => """{"status":"clarification","intent":"","candidateId":"","question":"Which?"}""",
@@ -156,42 +156,4 @@ public sealed class AgentRoutingTests
         IntentRecognitionCancelled cancelled => cancelled
     };
 
-    private sealed class StubAgent(string id, string? description, bool rejectMetadata = false) : AIAgent
-    {
-        protected override string IdCore => rejectMetadata ? throw new AssertFailedException("Metadata must not be accessed.") : id;
-        public override string Name => "Same display name";
-        public override string? Description => rejectMetadata ? throw new AssertFailedException("Metadata must not be accessed.") : description;
-        protected override ValueTask<AgentSession> CreateSessionCoreAsync(CancellationToken cancellationToken = default)
-            => throw new AssertFailedException("Session creation is outside routing.");
-        protected override ValueTask<JsonElement> SerializeSessionCoreAsync(AgentSession session, JsonSerializerOptions? jsonSerializerOptions = null, CancellationToken cancellationToken = default)
-            => throw new AssertFailedException("Session serialization is outside routing.");
-        protected override ValueTask<AgentSession> DeserializeSessionCoreAsync(JsonElement serializedSession, JsonSerializerOptions? jsonSerializerOptions = null, CancellationToken cancellationToken = default)
-            => throw new AssertFailedException("Session deserialization is outside routing.");
-        protected override Task<AgentResponse> RunCoreAsync(IEnumerable<ChatMessage> messages, AgentSession? session = null, AgentRunOptions? options = null, CancellationToken cancellationToken = default)
-            => throw new AssertFailedException("Agent execution is outside routing.");
-        protected override IAsyncEnumerable<AgentResponseUpdate> RunCoreStreamingAsync(IEnumerable<ChatMessage> messages, AgentSession? session = null, AgentRunOptions? options = null, CancellationToken cancellationToken = default)
-            => throw new AssertFailedException("Agent execution is outside routing.");
-    }
-
-    private sealed class StubClient(string response, string scenario = "", CancellationTokenSource? cts = null) : IChatClient
-    {
-        public int Calls { get; private set; }
-        public List<ChatMessage> Messages { get; private set; } = [];
-        public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
-        {
-            Calls++;
-            Messages = messages.ToList();
-            if (scenario == "client-failure") throw new InvalidOperationException("test failure");
-            if (scenario == "cancel")
-            {
-                cts!.Cancel();
-                return Task.FromCanceled<ChatResponse>(cancellationToken);
-            }
-            return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, response)) { FinishReason = ChatFinishReason.Stop });
-        }
-        public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
-            => throw new AssertFailedException("Streaming is outside routing.");
-        public object? GetService(Type serviceType, object? serviceKey = null) => null;
-        public void Dispose() { }
-    }
 }
