@@ -3,7 +3,7 @@ using Microsoft.Extensions.AI;
 using OllamaSharp;
 
 if (args.Length is < 1 or > 2 ||
-    args[0] is not ("llama3.2:latest" or "granite4.1:8b" or "phi4:latest") ||
+    args[0] is not ("llama3.2:latest" or "granite4.1:8b" or "granite4.2:8b" or "phi4:latest") ||
     (args.Length == 2 && (!int.TryParse(args[1], out _) || int.Parse(args[1]) is < 1 or > 3600)))
 {
     Console.Error.WriteLine("Usage: <installed-model> [timeout-seconds: 1..3600]");
