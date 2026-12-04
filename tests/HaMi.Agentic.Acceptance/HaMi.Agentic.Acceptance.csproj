@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/HaMi.Agentic.Application/HaMi.Agentic.Application.csproj" />
+    <ProjectReference Include="../../src/HaMi.Agentic.Agents/HaMi.Agentic.Agents.csproj" />
+  </ItemGroup>
+</Project>
