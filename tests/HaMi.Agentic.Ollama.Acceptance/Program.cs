@@ -1,16 +1,18 @@
 using HaMi.Agentic.Ollama.Acceptance;
 using Microsoft.Extensions.AI;
 using OllamaSharp;
+using System.Text.Json;
 
-if (args.Length is < 1 or > 2 ||
+if (args.Length is < 1 or > 3 ||
     args[0] is not ("llama3.2:latest" or "granite4.1:8b" or "granite4.2:8b" or "phi4:latest") ||
-    (args.Length == 2 && (!int.TryParse(args[1], out _) || int.Parse(args[1]) is < 1 or > 3600)))
+    (args.Length >= 2 && (!int.TryParse(args[1], out _) || int.Parse(args[1]) is < 1 or > 3600)) ||
+    (args.Length == 3 && (!int.TryParse(args[2], out _) || int.Parse(args[2]) is < 1 or > 7)))
 {
-    Console.Error.WriteLine("Usage: <installed-model> [timeout-seconds: 1..3600]");
+    Console.Error.WriteLine("Usage: <installed-model> [timeout-seconds: 1..3600] [case: 1..7]");
     return 2;
 }
 
-var timeout = TimeSpan.FromSeconds(args.Length == 2 ? int.Parse(args[1]) : 300);
+var timeout = TimeSpan.FromSeconds(args.Length >= 2 ? int.Parse(args[1]) : 300);
 using var shutdown = new CancellationTokenSource();
 ConsoleCancelEventHandler cancel = (_, e) =>
 {
@@ -35,9 +37,37 @@ try
             options.Temperature = 0;
             options.MaxOutputTokens = 256;
         })
+        .Use(async (messages, options, inner, cancellationToken) =>
+        {
+            Console.WriteLine("DIAGNOSTIC_REQUEST " + JsonSerializer.Serialize(new
+            {
+                messages = messages.Select(message => new { role = message.Role.ToString(), message.Text }),
+                options?.Temperature,
+                options?.MaxOutputTokens,
+                schema = (options?.ResponseFormat as ChatResponseFormatJson)?.Schema
+            }));
+            var response = await inner.GetResponseAsync(messages, options, cancellationToken).ConfigureAwait(false);
+            Console.WriteLine("DIAGNOSTIC_RESPONSE " + JsonSerializer.Serialize(new
+            {
+                finishReason = response.FinishReason?.ToString(),
+                inputTokens = response.Usage?.InputTokenCount,
+                outputTokens = response.Usage?.OutputTokenCount,
+                totalTokens = response.Usage?.TotalTokenCount,
+                messages = response.Messages.Select(message => new
+                {
+                    role = message.Role.ToString(),
+                    contents = message.Contents.Select(content => new
+                    {
+                        type = content.GetType().Name,
+                        text = content is TextContent text ? text.Text : null
+                    })
+                })
+            }));
+            return response;
+        }, null)
         .Build();
     Console.WriteLine($"Model={args[0]}; timeout={timeout.TotalSeconds}s per case; temperature=0; maxOutputTokens=256");
-    return await AcceptanceRunner.RunAsync(client, timeout, shutdown.Token);
+    return await AcceptanceRunner.RunAsync(client, timeout, shutdown.Token, args.Length == 3 ? int.Parse(args[2]) : null);
 }
 finally
 {
