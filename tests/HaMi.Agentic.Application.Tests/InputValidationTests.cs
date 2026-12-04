@@ -4,9 +4,12 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace HaMi.Agentic.Application.Tests;
 
 [TestClass]
+[TestCategory("Contract")]
+[TestCategory("Unit")]
 public sealed class InputValidationTests
 {
     [TestMethod]
+    [Description("Valid input is trimmed at its boundaries while preserving internal characters and the original received text.")]
     [DataRow("Hallo HaMi", "Hallo HaMi")]
     [DataRow("  Hallo HaMi  ", "Hallo HaMi")]
     [DataRow("\t\r\nHallo  HaMi\r\nZweite Zeile\t", "Hallo  HaMi\r\nZweite Zeile")]
@@ -23,6 +26,7 @@ public sealed class InputValidationTests
     }
 
     [TestMethod]
+    [Description("Empty or whitespace-only text produces BlankInput.")]
     [DataRow("")]
     [DataRow("   ")]
     [DataRow("\t\r\n")]
@@ -33,18 +37,21 @@ public sealed class InputValidationTests
     }
 
     [TestMethod]
+    [Description("A missing received input produces MissingInput.")]
     public void Create_NullInput_ReturnsMissingInput()
     {
         Assert.AreEqual(new MissingInput(), Match(ValidatedInput.Create(null)));
     }
 
     [TestMethod]
+    [Description("A received input with missing text produces MissingInput.")]
     public void Create_NullText_ReturnsMissingInput()
     {
         Assert.AreEqual(new MissingInput(), Match(ValidatedInput.Create(new TextReceived(null!))));
     }
 
     [TestMethod]
+    [Description("ValidatedInput is sealed and exposes neither a public constructor nor a writable Text property.")]
     public void ValidatedInput_HasNoPublicConstructorOrTextSetter()
     {
         Assert.IsTrue(typeof(ValidatedInput).IsSealed);
