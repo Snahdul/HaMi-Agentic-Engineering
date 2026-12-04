@@ -36,6 +36,10 @@ try
         {
             options.Temperature = 0;
             options.MaxOutputTokens = 256;
+            if (args[0] == "granite4.2:8b")
+            {
+                options.Reasoning = new() { Effort = ReasoningEffort.None };
+            }
         })
         .Use(async (messages, options, inner, cancellationToken) =>
         {
@@ -44,6 +48,7 @@ try
                 messages = messages.Select(message => new { role = message.Role.ToString(), message.Text }),
                 options?.Temperature,
                 options?.MaxOutputTokens,
+                reasoningEffort = options?.Reasoning?.Effort?.ToString(),
                 schema = (options?.ResponseFormat as ChatResponseFormatJson)?.Schema
             }));
             var response = await inner.GetResponseAsync(messages, options, cancellationToken).ConfigureAwait(false);
