@@ -69,6 +69,24 @@ public sealed class ArchitectureTests
         }
     }
 
+    [TestMethod]
+    public void AgentDefinitions_HaveOneCanonicalOwner()
+    {
+        var root = Root();
+        var directory = Path.Combine(root, Path.GetDirectoryName(Agents)!, "Agents");
+        string[] names = ["Knowledge.yaml", "Assistance.yaml", "Weather.yaml"];
+        foreach (var name in names)
+            Assert.IsTrue(File.Exists(Path.Combine(directory, name)), name);
+        var definitions = Directory.EnumerateFiles(root, "*.yaml", SearchOption.AllDirectories)
+            .Concat(Directory.EnumerateFiles(root, "*.yml", SearchOption.AllDirectories))
+            .Select(p => Normalize(Path.GetRelativePath(root, p)))
+            .Where(p => !p.Split('/').Any(s => s is "bin" or "obj" or ".git"))
+            .Where(p => names.Any(n => string.Equals(Path.GetFileName(p), n, StringComparison.OrdinalIgnoreCase)));
+        CollectionAssert.AreEquivalent(
+            names.Select(n => Normalize(Path.GetRelativePath(root, Path.Combine(directory, n)))).ToArray(),
+            definitions.ToArray());
+    }
+
     private static bool IsOllama(string name) => name.Contains("Ollama", StringComparison.OrdinalIgnoreCase);
     private static string Normalize(string path) => path.Replace('\\', '/');
 
