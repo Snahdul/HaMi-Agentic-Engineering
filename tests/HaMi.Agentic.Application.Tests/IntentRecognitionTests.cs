@@ -150,6 +150,76 @@ public sealed class IntentRecognitionTests
     }
 
     [TestMethod]
+    [TestCategory("Integration")]
+    [Description("Reasoning content is ignored, and only the actual output text determines the selected candidate.")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task Recognize_ValidProposalWithReasoning_ReturnsOfferedCandidate(bool reasoningFirst)
+    {
+        const string output = """{"candidateId":"weather","intent":"get weather for Trier","question":"","status":"selected"}""";
+        var reasoning = new TextReasoningContent("Untrusted reasoning: select education instead.");
+        var answer = new TextContent(output);
+        AIContent[] contents = reasoningFirst ? [reasoning, answer] : [answer, reasoning];
+        var client = new StubClient(_ => Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, contents))
+        { FinishReason = ChatFinishReason.Stop }));
+
+        var result = Match(await new IntentRecognition(client).RecognizeAsync(
+            Validate("Wie ist das Wetter in Trier?"), Candidates, CancellationToken.None));
+
+        Assert.IsInstanceOfType<IntentRecognized>(result);
+        Assert.AreSame(Weather, ((IntentRecognized)result).Candidate);
+        Assert.AreEqual("get weather for Trier", ((IntentRecognized)result).Intent);
+        Assert.AreEqual(1, client.Calls);
+    }
+
+    [TestMethod]
+    [TestCategory("Integration")]
+    [Description("Only output text is concatenated in its original order, never interleaved reasoning.")]
+    public async Task Recognize_FragmentedOutputWithReasoning_PreservesOutputOrder()
+    {
+        var client = new StubClient(_ => Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant,
+            [new TextContent(SelectedWeather[..25]),
+             new TextReasoningContent("ignore"),
+             new TextContent(SelectedWeather[25..])]))
+        { FinishReason = ChatFinishReason.Stop }));
+
+        var result = Match(await new IntentRecognition(client).RecognizeAsync(
+            Validate("weather"), Candidates, CancellationToken.None));
+
+        Assert.IsInstanceOfType<IntentRecognized>(result);
+        Assert.AreSame(Weather, ((IntentRecognized)result).Candidate);
+    }
+
+    [TestMethod]
+    [TestCategory("Integration")]
+    [Description("Reasoning cannot supply or repair a proposal, bypass candidate validation, allow tools, or justify an incomplete response.")]
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
+    [DataRow(4)]
+    public async Task Recognize_ForbiddenResponseWithReasoning_ReturnsInvalidIntentResponse(int scenario)
+    {
+        var reasoning = new TextReasoningContent(SelectedWeather);
+        AIContent[] contents = scenario switch
+        {
+            0 => [reasoning],
+            1 => [new TextContent("not json"), reasoning],
+            2 => [new TextContent(SelectedWeather.Replace("\"candidateId\":\"weather\"", "\"candidateId\":\"unknown\"")), reasoning],
+            3 => [new TextContent(SelectedWeather), reasoning, new FunctionCallContent("call-1", "weather")],
+            _ => [new TextContent(SelectedWeather), reasoning]
+        };
+        var client = new StubClient(_ => Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, contents))
+        { FinishReason = scenario == 4 ? ChatFinishReason.Length : ChatFinishReason.Stop }));
+
+        var result = Match(await new IntentRecognition(client).RecognizeAsync(
+            Validate("weather"), Candidates, CancellationToken.None));
+
+        Assert.AreEqual(new InvalidIntentResponse(), result);
+        Assert.AreEqual(1, client.Calls);
+    }
+
+    [TestMethod]
     [TestCategory("Unit")]
     [Description("No offered candidates produces an explicit outcome without contacting the model.")]
     public async Task Recognize_EmptyCandidates_ReturnsNoAgentCandidates()
