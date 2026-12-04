@@ -11,21 +11,21 @@ public static class AcceptanceRunner
     public static async Task<int> RunAsync(
         IChatClient client, TimeSpan timeout, CancellationToken cancellationToken, int? caseNumber = null)
     {
-        var deserializer = new YamlDotNet.Serialization.DeserializerBuilder()
-            .WithDuplicateKeyChecking()
-            .Build();
+        if (cancellationToken.IsCancellationRequested)
+            return 1;
+
         AIAgent[] agents;
         try
         {
-            agents = new[] { "Weather", "Knowledge", "Assistance" }
-                .Select(name => deserializer.Deserialize<Dictionary<string, string>>(
-                    File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Agents", name + ".yaml"))))
-                .Select(definition => (AIAgent)new AcceptanceAgent(definition["name"], definition["description"]))
-                .ToArray();
+            agents = await AcceptanceAgents.LoadAsync(client, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return 1;
         }
         catch (Exception)
         {
-            Console.Error.WriteLine("STOP: invalid or missing agent metadata; no model call.");
+            Console.Error.WriteLine("STOP: invalid or missing agent definition; no model call.");
             return 2;
         }
         (string Text, string Expected)[] cases =
@@ -107,21 +107,4 @@ public static class AcceptanceRunner
         return passed == cases.Length ? 0 : 1;
     }
 
-    private sealed class AcceptanceAgent(string id, string description) : AIAgent
-    {
-        protected override string IdCore => id;
-        public override string Name => id;
-        public override string Description => description;
-
-        protected override ValueTask<AgentSession> CreateSessionCoreAsync(CancellationToken cancellationToken = default)
-            => throw new NotSupportedException("Acceptance metadata only.");
-        protected override ValueTask<JsonElement> SerializeSessionCoreAsync(AgentSession session, JsonSerializerOptions? jsonSerializerOptions = null, CancellationToken cancellationToken = default)
-            => throw new NotSupportedException("Acceptance metadata only.");
-        protected override ValueTask<AgentSession> DeserializeSessionCoreAsync(JsonElement serializedSession, JsonSerializerOptions? jsonSerializerOptions = null, CancellationToken cancellationToken = default)
-            => throw new NotSupportedException("Acceptance metadata only.");
-        protected override Task<AgentResponse> RunCoreAsync(IEnumerable<ChatMessage> messages, AgentSession? session = null, AgentRunOptions? options = null, CancellationToken cancellationToken = default)
-            => throw new NotSupportedException("Acceptance metadata only.");
-        protected override IAsyncEnumerable<AgentResponseUpdate> RunCoreStreamingAsync(IEnumerable<ChatMessage> messages, AgentSession? session = null, AgentRunOptions? options = null, CancellationToken cancellationToken = default)
-            => throw new NotSupportedException("Acceptance metadata only.");
-    }
 }

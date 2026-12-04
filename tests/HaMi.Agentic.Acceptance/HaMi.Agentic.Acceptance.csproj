@@ -5,6 +5,5 @@
   <ItemGroup>
     <ProjectReference Include="../../src/HaMi.Agentic.Application/HaMi.Agentic.Application.csproj" />
     <ProjectReference Include="../../src/HaMi.Agentic.Agents/HaMi.Agentic.Agents.csproj" />
-    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 </Project>
