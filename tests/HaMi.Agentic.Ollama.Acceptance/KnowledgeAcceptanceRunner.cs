@@ -55,6 +55,7 @@ internal static class KnowledgeAcceptanceRunner
                 ChatOptions = new ChatOptions
                 {
                     Instructions = instructions,
+                    MaxOutputTokens = 512,
                     ToolMode = ChatToolMode.None,
                     ResponseFormat = ChatResponseFormat.Text
                 }

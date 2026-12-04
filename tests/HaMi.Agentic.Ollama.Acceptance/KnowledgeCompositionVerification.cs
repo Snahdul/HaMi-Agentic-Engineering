@@ -38,7 +38,7 @@ internal static class KnowledgeCompositionVerification
                 .ConfigureOptions(options =>
                 {
                     options.Temperature = 0;
-                    options.MaxOutputTokens = 256;
+                    options.MaxOutputTokens ??= 256;
                 }).Build();
 
             if (mode == "pre-cancel") cancellation.Cancel();
@@ -79,7 +79,7 @@ internal static class KnowledgeCompositionVerification
                     (tools.ValueKind == JsonValueKind.Array && tools.GetArrayLength() == 0))
                 && !root.GetProperty("stream").GetBoolean()
                 && root.GetProperty("options").GetProperty("temperature").GetSingle() == 0
-                && root.GetProperty("options").GetProperty("num_predict").GetInt32() == 256
+                && root.GetProperty("options").GetProperty("num_predict").GetInt32() == (routing ? 256 : 512)
                 && messages.GetArrayLength() == 2 && user.Length == 1 && system.Length == 1
                 && user[0].GetProperty("content").GetString() == expectedText;
             var formatPresent = root.TryGetProperty("format", out var format);

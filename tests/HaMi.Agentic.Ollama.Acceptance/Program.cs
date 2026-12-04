@@ -46,7 +46,7 @@ try
         .ConfigureOptions(options =>
         {
             options.Temperature = 0;
-            options.MaxOutputTokens = 256;
+            options.MaxOutputTokens ??= 256;
             if (args[0] == "granite4.2:8b")
             {
                 options.Reasoning = new() { Effort = ReasoningEffort.None };
@@ -57,6 +57,7 @@ try
             Console.WriteLine("DIAGNOSTIC_REQUEST " + JsonSerializer.Serialize(new
             {
                 messages = messages.Select(message => new { role = message.Role.ToString(), message.Text }),
+                options?.Instructions,
                 options?.Temperature,
                 options?.MaxOutputTokens,
                 reasoningEffort = options?.Reasoning?.Effort?.ToString(),
@@ -82,7 +83,7 @@ try
             return response;
         }, null)
         .Build();
-    Console.WriteLine($"Model={args[0]}; timeout={timeout.TotalSeconds}s per case; temperature=0; maxOutputTokens=256");
+    Console.WriteLine($"Model={args[0]}; timeout={timeout.TotalSeconds}s per case; temperature=0; routingMaxOutputTokens=256; knowledgeMaxOutputTokens=512");
     return executeKnowledge
         ? await KnowledgeAcceptanceRunner.RunAsync(client, timeout, shutdown.Token, args.Length == 3 ? int.Parse(args[2]) : null)
         : await AcceptanceRunner.RunAsync(client, timeout, shutdown.Token, args.Length == 3 ? int.Parse(args[2]) : null);
