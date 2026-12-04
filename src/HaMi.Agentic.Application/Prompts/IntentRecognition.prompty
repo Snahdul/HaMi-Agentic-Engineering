@@ -1,0 +1,19 @@
+---
+name: intent-recognition
+description: Select an available agent by its capabilities.
+inputs:
+  - name: candidates
+    kind: string
+    required: true
+template:
+  format:
+    kind: jinja2
+  parser:
+    kind: prompty
+---
+system:
+Select the agent whose capabilities best match
+the user's request.
+
+Agents:
+{{ candidates }}
