@@ -112,12 +112,14 @@ public sealed class IntentRecognition(IChatClient client, string promptPath)
 
         if (response is null || response.FinishReason != ChatFinishReason.Stop ||
             response.Messages.Count != 1 || response.Messages[0].Role != ChatRole.Assistant ||
-            response.Messages[0].Contents.Any(content => content is not TextContent))
+            response.Messages[0].Contents.Any(content => content is not (TextContent or TextReasoningContent)))
         {
             return new InvalidIntentResponse();
         }
 
-        return ValidateProposal(response.Text, byId);
+        // Reasoning is not proposal output. Never interpret it as a decision or a tool request.
+        var output = string.Concat(response.Messages[0].Contents.OfType<TextContent>().Select(content => content.Text));
+        return ValidateProposal(output, byId);
     }
 
     private static IntentRecognitionResult ValidateProposal(
