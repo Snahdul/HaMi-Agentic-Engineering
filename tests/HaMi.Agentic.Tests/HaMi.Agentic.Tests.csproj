@@ -1,0 +1,8 @@
+<Project Sdk="MSTest.Sdk">
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/HaMi.Agentic/HaMi.Agentic.csproj" />
+  </ItemGroup>
+</Project>

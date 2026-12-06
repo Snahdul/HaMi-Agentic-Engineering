@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/HaMi.Agentic/HaMi.Agentic.csproj" />
+  <Project Path="tests/HaMi.Agentic.Tests/HaMi.Agentic.Tests.csproj" />
+</Solution>
