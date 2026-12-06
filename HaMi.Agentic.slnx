@@ -1,8 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/HaMi.Agentic.Application/HaMi.Agentic.Application.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/HaMi.Agentic.Application.Tests/HaMi.Agentic.Application.Tests.csproj" />
-  </Folder>
-</Solution>
