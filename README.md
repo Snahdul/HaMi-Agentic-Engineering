@@ -11,6 +11,7 @@ Softwareentwicklung und pädagogische Wissensvermittlung sind erste vorgesehene 
 ## Projektgrundlagen
 
 - [Manifest](MANIFEST.md) – Intention und Prinzipien
+- [ADR-0001 – Native Agentenausführung und technologieunabhängiger Ergebnisvertrag](docs/decisions/ADR-0001-agent-execution-and-result-boundary.md) – Architekturgrundlage und überprüfbare Grenzen
 - [Roadmap und Arbeitsaufträge](https://github.com/Snahdul/HaMi-Agentic-Engineering/issues)
 - [Methodische Grundlage](https://github.com/Snahdul/HaMi-AI-Engineering)
 - [Erkenntnistransfer F02 und F03-Bewertungsfragen](docs/knowledge-transfer.md)
