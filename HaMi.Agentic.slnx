@@ -2,4 +2,6 @@
   <Project Path="src/HaMi.Agentic/HaMi.Agentic.csproj" />
   <Project Path="src/HaMi.Agentic.Maf/HaMi.Agentic.Maf.csproj" />
   <Project Path="tests/HaMi.Agentic.Tests/HaMi.Agentic.Tests.csproj" />
+  <Project Path="tests/HaMi.Agentic.ModuleFixture/HaMi.Agentic.ModuleFixture.csproj" />
+  <Project Path="tests/HaMi.Agentic.Composition.Tests/HaMi.Agentic.Composition.Tests.csproj" />
 </Solution>
