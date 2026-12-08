@@ -7,6 +7,9 @@ using System.Text.Json.Serialization.Metadata;
 namespace HaMi.Agentic.Maf;
 
 // The composition caller supplies a client authorized for this specific recognition operation.
+/// <summary>Uses native MAF structured output to recognize the intended goal from validated input.</summary>
+/// <param name="authorizedClient">The client authorized by trusted composition for intent recognition.</param>
+/// <remarks>No tools are offered. A recognized result remains bound to the supplied input instance.</remarks>
 public sealed class MafIntentRecognition(IChatClient authorizedClient) : IIntentRecognition
 {
     private static readonly JsonSerializerOptions OutputOptions = new()
@@ -18,6 +21,8 @@ public sealed class MafIntentRecognition(IChatClient authorizedClient) : IIntent
         RespectNullableAnnotations = true
     };
 
+    /// <inheritdoc/>
+    /// <remarks>Uses the embedded recognition instructions and maps unsuccessful or malformed structured responses to a technical failure.</remarks>
     public async Task<IntentRecognitionResult> RecognizeAsync(ValidatedInput input, CancellationToken cancellationToken = default)
     {
         if (cancellationToken.IsCancellationRequested)

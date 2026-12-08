@@ -5,12 +5,25 @@ namespace HaMi.Agentic.Maf;
 
 // The trusted composition supplies the concrete client, output projection and
 // optional single-function scope of this executor. None is supplied by the model.
+/// <summary>Executes a specifically authorized capability using a native MAF agent and a bounded model/function scope.</summary>
+/// <typeparam name="T">The projected primary output type.</typeparam>
+/// <remarks>The trusted composition supplies the client, projection, optional function and limits. Model output does not extend that scope.</remarks>
 public sealed class MafAgentExecution<T> : IAgentExecution<T> where T : notnull
 {
     private readonly AIAgent agent;
     private readonly Func<ChatMessage, T?> project;
     private readonly AsyncLocal<RunState?> active = new();
 
+    /// <summary>Composes a native agent with pre-invocation protection and output projection.</summary>
+    /// <param name="capability">The stable capability instance bound to this executor.</param>
+    /// <param name="client">The model client authorized by trusted composition for this execution.</param>
+    /// <param name="project">Projects the final assistant message to the primary output; null output is a failure.</param>
+    /// <param name="function">The optional single permitted native function.</param>
+    /// <param name="permitsArguments">The trusted predicate for concrete function arguments; without it the function is not offered.</param>
+    /// <param name="observeViolation">Optional observer of detected execution violations.</param>
+    /// <param name="maximumModelRequests">Maximum model requests per execution attempt.</param>
+    /// <param name="maximumFunctionCalls">Maximum function invocation attempts; zero disables function offering.</param>
+    /// <remarks>A function is offered only when supplied with an argument predicate and sufficient request and invocation budgets.</remarks>
     public MafAgentExecution(OfferedCapability capability, IChatClient client, Func<ChatMessage, T?> project,
         AIFunction? function = null, Func<AIFunctionArguments, bool>? permitsArguments = null,
         Action<string>? observeViolation = null, int maximumModelRequests = 1, int maximumFunctionCalls = 0)
@@ -81,8 +94,11 @@ public sealed class MafAgentExecution<T> : IAgentExecution<T> where T : notnull
         });
     }
 
+    /// <inheritdoc/>
     public OfferedCapability Capability { get; }
 
+    /// <inheritdoc/>
+    /// <remarks>Uses the grant's original validated text. Verifies the exact executor/capability binding before the native run and accepts only a regular final assistant response with a valid projection.</remarks>
     public async Task<ExecutionResult<T>> ExecuteAsync(ExecutionGranted<T> authorization, CancellationToken cancellationToken = default)
     {
         if (cancellationToken.IsCancellationRequested)
