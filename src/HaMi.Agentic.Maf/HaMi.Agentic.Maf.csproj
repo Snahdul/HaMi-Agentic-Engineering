@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../HaMi.Agentic/HaMi.Agentic.csproj" />
+    <PackageReference Include="Microsoft.Agents.AI" Version="[1.28.0]" />
+    <EmbeddedResource Include="Prompts/IntentRecognition.v1.txt" LogicalName="IntentRecognition.v1.txt" />
+  </ItemGroup>
+</Project>
