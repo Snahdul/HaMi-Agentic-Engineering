@@ -21,9 +21,9 @@ Softwareentwicklung und pädagogische Wissensvermittlung sind erste vorgesehene 
 
 ## Entwicklungsstand
 
-M1: abgenommenes, generisches Fundament (PR #65). M2: dynamische Modulkomposition als begrenzter Machbarkeitsnachweis (#66). M3: wiederverwendbare Bibliotheken und native .NET-Projektvorlage (#67).
+M1: abgenommenes, generisches Fundament (PR #65). M2: dynamische Agent Discovery und Composition aus externen YAML-Definitionen und explizit zugelassenen DLL-Modulen (#70/PR #71). M3: wiederverwendbare Foundation und native .NET-Projektvorlage mit Generic Host und M2-Komposition (#73). #67 dokumentiert den historischen RC.1-Zwischenstand.
 
-[Lokale Paketierung und Projektvorlage](packaging/README.md) – geprüfter, unveröffentlichter RC.1; keine produktive fachliche Anwendung oder öffentliche Paketfreigabe.
+[Lokale Paketierung und Projektvorlage](packaging/README.md) – unveröffentlichter RC.2-Kandidat; keine produktive fachliche Anwendung oder öffentliche Paketfreigabe. Revisionsgebundene Abnahmen und Nachweise siehe #73.
 
 ## Mitwirkung und Sicherheit
 

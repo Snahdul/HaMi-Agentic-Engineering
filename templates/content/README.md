@@ -1,19 +1,49 @@
 # AgenticStarter
 
-M3 release candidate 0.1.0-rc.1. The default executable is a deterministic offline smoke test, not a production host.
-The shared Foundation packages are built from M1 (5d98114dcfd779320ec1be7b77eee6a15ce641a9).
-This example is an offline dummy smoke test. Scripted model responses are not semantic evaluation.
-Use the explicitly supplied local NuGet feed; no credentials or provider settings are embedded.
+M3 release candidate 0.1.0-rc.2. The Foundation packages contain the accepted M2 source
+(6fcfc14c50b50eff59adb48fb5cd187c76b0aa83). The template owns the application composition root
+and uses the native .NET Generic Host, M2 `MafAgentComposition`, and `AgentProcessing<string>`.
+No fixed domain agent, source copy, provider or secret is installed. Requires .NET 11.0
+and Microsoft.AspNetCore.App 11.0 shared framework (no HTTP server).
 
-Extend the application-specific output and agents, supply an authorized IChatClient,
-and keep the existing generic processing/authorization/execution contracts unchanged.
-No dynamic loader is installed by default.
+Use the explicitly supplied trusted local NuGet sources, `dotnet restore --locked-mode`,
+and `dotnet build -c Release --no-restore`.
+
+## Start with an empty offer, offline
+
+Create an empty `definitions` directory and a UTF-8 `responses.json` containing `[]`.
+
+    dotnet run --no-build -c Release -- --DefinitionsDirectory definitions --OfflineResponses responses.json --ListOnly true
+
+The host reports an empty offer and zero fixture calls. Add a tool-free native Prompt
+YAML file (`kind`, `name`, `description`, `instructions`) to the configured directory.
+Repeat the command without rebuilding. Supply absolute trusted module paths as
+`--TrustedModulePaths:0 <absolute-dll-path>`, `--TrustedModulePaths:1 ...`; only admit
+reviewed modules and dependencies. A module exports exactly one compatible public
+concrete `IAgentExecution<string>`; its dependencies resolve from host DI. ALC is not
+a sandbox. Remove an entry and restart to remove its capability. No hot reload.
+
+For processing, omit `--ListOnly`, supply `--Input "..."`, and allow specific
+capabilities with `--AllowedCapabilities:0 <id>` (default deny). The allowlist is trusted
+host configuration, not part of user input. It never grants tool rights beyond the
+executor's existing scope. A result reports the contract outcome; exit 0 means a
+normal outcome, not necessarily execution success. Technical failure is nonzero,
+cancellation 130. Configure preferences/permissions for your actual application.
+
+`OfflineResponses` is an explicit test-only binding. Each ordered JSON entry supplies
+`Structured` (true for recognition/routing), `Response` (serialized structured JSON
+or final plain text), optional `ExpectedUser` and `ExpectedInstructions`.
+These are scripted fixtures, not a model-quality test. For real operation replace the
+binding in Program.cs with your authorized `IChatClient` registration and supply
+provider-specific limits/credentials through trusted configuration. Keep provider
+secrets out of source, YAML and logs. The string output is the starter application's
+choice; adapt the shared output type and compatible modules for your domain.
 
 Engineering basis:
-- Manifest: https://github.com/Snahdul/HaMi-Agentic-Engineering/blob/5d98114dcfd779320ec1be7b77eee6a15ce641a9/MANIFEST.md
-- ADR-0001: https://github.com/Snahdul/HaMi-Agentic-Engineering/blob/5d98114dcfd779320ec1be7b77eee6a15ce641a9/docs/decisions/ADR-0001-agent-execution-and-result-boundary.md
+- Manifest: https://github.com/Snahdul/HaMi-Agentic-Engineering/blob/6fcfc14c50b50eff59adb48fb5cd187c76b0aa83/MANIFEST.md
+- ADR-0001: https://github.com/Snahdul/HaMi-Agentic-Engineering/blob/6fcfc14c50b50eff59adb48fb5cd187c76b0aa83/docs/decisions/ADR-0001-agent-execution-and-result-boundary.md
 - M1: https://github.com/Snahdul/HaMi-Agentic-Engineering/issues/64
-- M2: https://github.com/Snahdul/HaMi-Agentic-Engineering/issues/66
+- M2: https://github.com/Snahdul/HaMi-Agentic-Engineering/issues/70
+- M3: https://github.com/Snahdul/HaMi-Agentic-Engineering/issues/73
 
 Issue-driven, ATDD/TDD, DbC, independent verification and owner acceptance.
-The included GitHub issue/PR templates, build settings and licenses originate in M1.

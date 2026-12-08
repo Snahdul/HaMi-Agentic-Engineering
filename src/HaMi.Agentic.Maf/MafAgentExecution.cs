@@ -1,4 +1,5 @@
 using Microsoft.Agents.AI;
+using Microsoft.Agents.ObjectModel;
 using Microsoft.Extensions.AI;
 
 namespace HaMi.Agentic.Maf;
@@ -94,6 +95,47 @@ public sealed class MafAgentExecution<T> : IAgentExecution<T> where T : notnull
         });
     }
 
+    private MafAgentExecution(OfferedCapability capability, Func<ChatMessage, T?> project,
+        AIAgent agent, AsyncLocal<RunState?> active)
+    {
+        Capability = capability;
+        this.project = project;
+        this.agent = agent;
+        this.active = active;
+    }
+
+    // MAF owns native agent construction from already validated metadata. Only our existing guarded,
+    // tool-free client is supplied; neither YAML nor the factory grants rights.
+    internal static async Task<AgentCompositionResult<T>> ComposePromptAsync(
+        string instructions, OfferedCapability capability, IChatClient client,
+        Func<ChatMessage, T?> project, CancellationToken token)
+    {
+        if (token.IsCancellationRequested)
+            return new AgentCompositionCancelled();
+        var active = new AsyncLocal<RunState?>();
+        var guard = new GuardedClient(client, active, null, 1, 0, null, declarative: true);
+        try
+        {
+            var factory = new ChatClientPromptAgentFactory(guard);
+            var metadata = new GptComponentMetadata.Builder
+            {
+                Name = capability.Id,
+                Description = capability.Description,
+                Instructions = TemplateLine.Parse(instructions)
+            }.Build();
+            var agent = await factory.CreateAsync(metadata, token);
+            if (token.IsCancellationRequested)
+                return new AgentCompositionCancelled();
+            if (agent is null || agent.Name != capability.Id || agent.Description != capability.Description)
+                return new AgentCompositionFailed("native-agent", "");
+            return AgentCompositionCompleted<T>.Create([new MafAgentExecution<T>(capability, project, agent, active)]);
+        }
+        catch (Exception)
+        {
+            return token.IsCancellationRequested ? new AgentCompositionCancelled() : new AgentCompositionFailed("native-agent", "");
+        }
+    }
+
     /// <inheritdoc/>
     public OfferedCapability Capability { get; }
 
@@ -147,7 +189,7 @@ public sealed class MafAgentExecution<T> : IAgentExecution<T> where T : notnull
     // Inspect untrusted provider output before native automatic invocation.
     // The native invoker above separately checks the actual function instance.
     private sealed class GuardedClient(IChatClient inner, AsyncLocal<RunState?> active,
-        AIFunction? function, int maximumModelRequests, int maximumFunctionCalls, Action<string>? observeViolation) : DelegatingChatClient(inner)
+        AIFunction? function, int maximumModelRequests, int maximumFunctionCalls, Action<string>? observeViolation, bool declarative = false) : DelegatingChatClient(inner)
     {
         private static ChatResponse Blocked() =>
             new(new ChatMessage(ChatRole.Assistant, "")) { FinishReason = ChatFinishReason.Length };
@@ -158,21 +200,58 @@ public sealed class MafAgentExecution<T> : IAgentExecution<T> where T : notnull
             observeViolation?.Invoke(reason);
         }
 
+        public override IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
+            ChatOptions? options = null, CancellationToken cancellationToken = default)
+        {
+            if (!declarative)
+                return base.GetStreamingResponseAsync(messages, options, cancellationToken);
+            if (active.Value is { } state)
+                Fail(state, "Streaming is outside the declarative execution contract");
+            return BlockedStream();
+        }
+
+        private static async IAsyncEnumerable<ChatResponseUpdate> BlockedStream()
+        {
+            await Task.CompletedTask;
+            yield return new ChatResponseUpdate { FinishReason = ChatFinishReason.Length };
+        }
+
+        public override object? GetService(Type serviceType, object? serviceKey = null) =>
+            declarative ? (serviceKey is null && serviceType.IsInstanceOfType(this) ? this : null) :
+                base.GetService(serviceType, serviceKey);
+
         public override async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null, CancellationToken cancellationToken = default)
         {
-            var state = active.Value!;
-            if (state.Failed || state.Token.IsCancellationRequested || cancellationToken.IsCancellationRequested)
+            var state = active.Value;
+            if (state is null || state.Failed || state.Token.IsCancellationRequested || cancellationToken.IsCancellationRequested)
                 return Blocked();
+            if (declarative && (options?.Tools?.Count > 0 || !string.IsNullOrEmpty(options?.ModelId)))
+            {
+                Fail(state, "Declarative definition attempted to change technical scope");
+                return Blocked();
+            }
             if (state.ModelRequests >= maximumModelRequests)
             {
                 Fail(state, "Model request limit exceeded");
                 return Blocked();
             }
 
+            if (declarative)
+            {
+                // Do not rely on the provider's or the native factory's default ToolMode.
+                options = options?.Clone() ?? new ChatOptions();
+                options.Tools = [];
+                options.ToolMode = ChatToolMode.None;
+            }
             state.ModelRequests++;
             var response = await base.GetResponseAsync(messages, options, cancellationToken);
             var calls = response.Messages.SelectMany(m => m.Contents).OfType<FunctionCallContent>().ToArray();
+            if (declarative && response.FinishReason == ChatFinishReason.ToolCalls)
+            {
+                Fail(state, "Unpermitted declarative function request");
+                return Blocked();
+            }
             if (calls.Length != 0 &&
                 (function is null || calls.Length != 1 || state.ModelRequests >= maximumModelRequests ||
                  state.FunctionAttempts >= maximumFunctionCalls ||

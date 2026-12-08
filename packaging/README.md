@@ -1,12 +1,11 @@
 # Foundation packaging and application template
 
-The M1 source and the regular solution build remain unchanged. The packaging
+The accepted M2 Foundation source and the regular solution build remain unchanged. The packaging
 metadata in Foundation.targets is opt-in. The application template owns its
 output type and composition; the libraries own the shared contracts and MAF
-adapters. The generated default executable is a deterministic offline smoke
-test, not a production provider or domain agent.
+adapters. The RC.1 executable was a deterministic offline smoke. RC.2 uses a native Generic Host with dynamic composition; an explicit offline fixture is separate from application provider binding.
 
-## Accepted local candidate
+## Historical accepted local candidate (RC.1)
 
 The three 0.1.0-rc.1 packages were built from M1 commit
 5d98114dcfd779320ec1be7b77eee6a15ce641a9 (tree 6d7b5d1fd0f57be8607d5c406f40ce553beb2406).
@@ -49,5 +48,20 @@ Keep the exact nupkg artifacts and their SHA-256 manifest with release evidence.
 No automatic package publication. NuGetAudit may be disabled only for an
 explicitly offline proof; this is not a vulnerability or signature review.
 
-Do not copy the shared library sources into generated applications. Do not
-add a plugin loader or generic output schema system without a concrete need.
+Do not copy the shared library sources into generated applications. Use the existing M2 composition mechanism; do not duplicate it or add a new generic output schema system.
+
+## RC.2 – M2-enabled template
+
+Use the M2 developer commit 6fcfc14c50b50eff59adb48fb5cd187c76b0aa83
+(tree 9839aba6e41b4da9667fdb60b99e30ed5eaace3a) as Foundation source.
+Use the existing MAF and declarative dependencies from its locked graph.
+Pack Core and Maf as 0.1.0-rc.2; template version and fixed references must match.
+The RC.2 lockfile binds the exact generated packages. Do not repack the same ID/version
+into an existing feed. Install the exact template package and generate in a separate
+directory. The generated application requires the native .NET 11 ASP.NET Core shared
+framework for Generic Host (no web server).
+Run the black-box acceptance against the generated Release binary using
+`templates/acceptance/verify.py --dotnet <dotnet-path> --app <generated-dll> --work <new-directory> --nuget-config <trusted-config>`.
+The acceptance module is built separately against the packaged Core contract.
+All provider responses are offline scripted fixtures. See #70 for real provider evidence
+and #73 for the package identities and cross-platform acceptance.

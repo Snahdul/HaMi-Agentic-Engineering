@@ -1,100 +1,120 @@
 using HaMi.Agentic;
 using HaMi.Agentic.Maf;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using System.Text.Json;
 
-Console.WriteLine("AgenticStarter - OFFLINE DUMMY SMOKE (no real model)");
-var knowledge = new DummyAgent("knowledge", "Explains concepts", "KNOWLEDGE_DUMMY");
-var weather = new DummyAgent("weather", "Weather information", "WEATHER_DUMMY");
-DummyAgent[] agents = [knowledge, weather];
-(string Input, string Goal, string[] Candidates, string? Output)[] cases =
-[
-    ("Wie ist das Wetter in Trier?", "Wetter in Trier", ["weather"], "WEATHER_DUMMY"),
-    ("Wie ist das Wetter?", "Wetter erfahren", ["weather"], "WEATHER_DUMMY"),
-    ("Was ist Wetter?", "Wetter erklären", ["knowledge"], "KNOWLEDGE_DUMMY"),
-    ("Was ist Klima?", "Klima erklären", ["knowledge"], "KNOWLEDGE_DUMMY"),
-    ("Schreibe einen C#-Test.", "C#-Test schreiben", [], null)
-];
-var responses = cases.SelectMany(c => new[]
+try
 {
-    JsonSerializer.Serialize(new { recognized = true, goal = c.Goal }),
-    JsonSerializer.Serialize(new { suitableCandidates = c.Candidates })
-});
-using var client = new OfflineClient(responses);
-var processing = new AgentProcessing<DummyAgentOutput>(
-    new MafIntentRecognition(client),
-    new AgentRouting(new MafCapabilityMatcher(client)),
-    agents,
-    (route, executor) => agents.Any(a => ReferenceEquals(a, executor) &&
-        ReferenceEquals(a.Capability, route.Capability)),
-    []);
-var ticks = new HashSet<long>();
-foreach (var (input, _, candidates, expected) in cases)
-{
-    var before = agents.Select(a => a.Invocations).ToArray();
-    var start = DateTime.UtcNow.Ticks;
-    var result = await processing.ProcessAsync(input);
-    var success = result switch
+    // Host configuration is trusted application configuration, never the user's intent.
+    var builder = Host.CreateApplicationBuilder(args);
+    var configuration = builder.Configuration;
+    var directory = configuration["DefinitionsDirectory"];
+    if (string.IsNullOrWhiteSpace(directory))
     {
-        ExecutionCompleted<DummyAgentOutput> completed =>
-            expected is not null && completed.Output.Value == expected &&
-            completed.Output.UtcTicks >= start && completed.Output.UtcTicks <= DateTime.UtcNow.Ticks &&
-            ticks.Add(completed.Output.UtcTicks),
-        NoSuitableRoute => expected is null,
-        InputMissing => false, BlankInput => false, IntentUnclear => false,
-        IntentRecognitionFailed => false, RouteSelectionRequired => false, RoutingFailed => false,
-        ExecutionDenied => false, ExecutionAuthorizationFailed => false, ExecutionFailed => false,
-        ProcessingCancelled => false, ProcessingCoordinationFailed => false, null => false
-    };
-    if (!success || agents.Where((a, i) => a.Invocations != before[i] +
-            (candidates.Contains(a.Capability.Id) ? 1 : 0)).Any()) return 1;
-    Console.WriteLine($"PASS: {input}");
-}
-if (client.Calls != 10 || knowledge.Invocations != 2 || weather.Invocations != 2 || ticks.Count != 4) return 1;
-Console.WriteLine("M3_TEMPLATE_SMOKE_PASS");
-return 0;
-
-sealed record DummyAgentOutput(string Value, long UtcTicks);
-
-sealed class DummyAgent(string id, string description, string value) : IAgentExecution<DummyAgentOutput>
-{
-    public OfferedCapability Capability { get; } = new(id, description, ExecutionPolicy.CapabilityBound);
-    public int Invocations { get; private set; }
-    public Task<ExecutionResult<DummyAgentOutput>> ExecuteAsync(ExecutionGranted<DummyAgentOutput> authorization,
-        CancellationToken cancellationToken = default)
-    {
-        if (cancellationToken.IsCancellationRequested)
-            return Task.FromResult<ExecutionResult<DummyAgentOutput>>(new ExecutionCancelled());
-        if (!ReferenceEquals(authorization.Executor, this) || !ReferenceEquals(authorization.Route.Capability, Capability))
-            return Task.FromResult<ExecutionResult<DummyAgentOutput>>(new ExecutionFailed());
-        Invocations++;
-        var output = new DummyAgentOutput(value, DateTime.UtcNow.Ticks);
-        ExecutionResult<DummyAgentOutput> result = cancellationToken.IsCancellationRequested
-            ? new ExecutionCancelled() : ExecutionCompleted<DummyAgentOutput>.Create(output);
-        return Task.FromResult(result);
+        Console.Error.WriteLine("Configure DefinitionsDirectory (an existing directory, possibly empty).");
+        return 2;
     }
+
+    // Explicit offline fixture. Replace this binding with the application's authorized
+    // IChatClient for real operation; no default provider or credentials.
+    if (configuration["OfflineResponses"] is { } responsesFile)
+    {
+        var responses = JsonSerializer.Deserialize<ScriptedResponse[]>(await File.ReadAllTextAsync(responsesFile));
+        if (responses is null || responses.Any(r => r is null || r.Response is null))
+        {
+            Console.Error.WriteLine("Invalid offline response script.");
+            return 2;
+        }
+        builder.Services.AddSingleton<IChatClient>(_ => new OfflineChatClient(responses));
+    }
+    builder.Services.AddSingleton<IIntentRecognition, MafIntentRecognition>();
+    builder.Services.AddSingleton<ICapabilityMatcher, MafCapabilityMatcher>();
+    builder.Services.AddSingleton<AgentRouting>();
+    using var host = builder.Build();
+    if (host.Services.GetService<IChatClient>() is not { } client)
+    {
+        Console.Error.WriteLine("No authorized IChatClient binding. Configure OfflineResponses for the offline example.");
+        return 2;
+    }
+    await host.StartAsync();
+    try { return await RunAsync(host, client, directory); }
+    finally { await host.StopAsync(); }
+}
+catch (OperationCanceledException) { return 130; }
+catch (Exception error)
+{
+    Console.Error.WriteLine($"HOST_FAILED={error.GetType().Name}");
+    return 2;
 }
 
-// Deterministic test double. Not a real provider and not a semantic oracle.
-sealed class OfflineClient(IEnumerable<string> responses) : IChatClient
+static async Task<int> RunAsync(IHost host, IChatClient client, string directory)
 {
-    private readonly Queue<string> pending = new(responses);
-    public int Calls { get; private set; }
-    public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
-        CancellationToken cancellationToken = default)
+    var configuration = host.Services.GetRequiredService<IConfiguration>();
+    var token = host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
+    var modules = configuration.GetSection("TrustedModulePaths").GetChildren().Select(x => x.Value ?? "").ToArray();
+    var allowed = configuration.GetSection("AllowedCapabilities").GetChildren()
+        .Select(x => x.Value ?? "").ToHashSet(StringComparer.Ordinal);
+    var offline = client as OfflineChatClient;
+    var before = offline?.Calls;
+    var composition = await MafAgentComposition.ComposeAsync<string>(directory, modules, host.Services, client,
+        message => string.IsNullOrWhiteSpace(message.Text) ? null : message.Text, token);
+    Console.WriteLine("COMPOSITION=" + (composition switch
     {
-        Calls++;
-        if (options?.ResponseFormat is not ChatResponseFormatJson { Schema: not null } ||
-            options.Tools?.Count > 0 || !messages.Any(m => m.Role == ChatRole.System && !string.IsNullOrWhiteSpace(m.Text)) ||
-            !pending.TryDequeue(out var response))
-            return Task.FromException<ChatResponse>(new InvalidOperationException("Unexpected smoke-test request"));
-        return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, response))
-            { FinishReason = ChatFinishReason.Stop });
+        AgentCompositionCompleted<string> => "AgentCompositionCompleted",
+        AgentCompositionFailed => "AgentCompositionFailed",
+        AgentCompositionCancelled => "AgentCompositionCancelled",
+        null => "InvalidResult"
+    }));
+    if (offline is not null)
+        Console.WriteLine($"COMPOSITION_CALLS={offline.Calls - before}");
+    if (composition.Value is not AgentCompositionCompleted<string> snapshot)
+        return composition.Value is AgentCompositionCancelled ? 130 : 2;
+
+    var executors = snapshot.Executors;
+    try
+    {
+        Console.WriteLine("OFFER=" + string.Join(",", executors.Select(e => e.Capability.Id).Order(StringComparer.Ordinal)));
+        if (!configuration.GetValue<bool>("ListOnly"))
+        {
+            var processing = new AgentProcessing<string>(host.Services.GetRequiredService<IIntentRecognition>(),
+                host.Services.GetRequiredService<AgentRouting>(), executors,
+                // Explicit allowlist and exact executor binding. Default: deny.
+                (route, executor) => allowed.Contains(route.Capability.Id) &&
+                    executors.Any(e => ReferenceEquals(e, executor) && ReferenceEquals(e.Capability, route.Capability)), []);
+            var result = await processing.ProcessAsync(configuration["Input"], token);
+            var status = result switch
+            {
+                InputMissing => "InputMissing", BlankInput => "BlankInput", IntentUnclear => "IntentUnclear",
+                IntentRecognitionFailed => "IntentRecognitionFailed", RouteSelectionRequired => "RouteSelectionRequired",
+                NoSuitableRoute => "NoSuitableRoute", RoutingFailed => "RoutingFailed", ExecutionDenied => "ExecutionDenied",
+                ExecutionAuthorizationFailed => "ExecutionAuthorizationFailed", ExecutionCompleted<string> => "ExecutionCompleted",
+                ExecutionFailed => "ExecutionFailed", ProcessingCancelled => "ProcessingCancelled",
+                ProcessingCoordinationFailed => "ProcessingCoordinationFailed", null => "InvalidResult"
+            };
+            Console.WriteLine("RESULT=" + status);
+            if (result.Value is ExecutionCompleted<string> completed)
+                Console.WriteLine("OUTPUT=" + completed.Output);
+            if (offline is not null)
+                Console.WriteLine($"MODEL_FIXTURE_CALLS={offline.Calls}");
+            if (result.Value is ProcessingCancelled) return 130;
+            if (result.Value is not (ExecutionCompleted<string> or NoSuitableRoute or ExecutionDenied or
+                RouteSelectionRequired or InputMissing or BlankInput or IntentUnclear)) return 1;
+        }
+        else if (offline is not null)
+            Console.WriteLine($"MODEL_FIXTURE_CALLS={offline.Calls}");
+
+        return offline is not null && (offline.HasPendingResponses || offline.UnexpectedRequest || before != 0) ? 1 : 0;
     }
-    public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
-        ChatOptions? options = null, CancellationToken cancellationToken = default) =>
-        throw new InvalidOperationException("Unexpected smoke-test streaming");
-    public object? GetService(Type serviceType, object? serviceKey = null) =>
-        serviceKey is null && serviceType.IsInstanceOfType(this) ? this : null;
-    public void Dispose() { }
+    finally
+    {
+        // Composition cleans up failures; this host owns successfully composed instances.
+        foreach (var executor in executors.Reverse())
+            if (executor is IAsyncDisposable asyncDisposable)
+                await asyncDisposable.DisposeAsync();
+            else if (executor is IDisposable disposable)
+                disposable.Dispose();
+    }
 }
