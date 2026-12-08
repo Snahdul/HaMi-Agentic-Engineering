@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <PackageId>HaMi.Agentic.Templates</PackageId>
+    <Version>0.1.0-rc.1</Version>
+    <Authors>HaMi</Authors>
+    <Description>Native application template for HaMi Agentic Foundation with offline smoke test and engineering conventions.</Description>
+    <PackageType>Template</PackageType>
+    <PackageLicenseFile>PACKAGE-LICENSE.txt</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/Snahdul/HaMi-Agentic-Engineering</PackageProjectUrl>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoBuild>true</NoBuild>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="content/**/*" Exclude="content/**/bin/**;content/**/Bin/**;content/**/obj/**;content/**/Obj/**;content/**/TestResults/**;content/**/.git/**;content/**/.vs/**" Pack="true" PackagePath="content/" />
+    <None Include="README.md;PACKAGE-LICENSE.txt" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>
