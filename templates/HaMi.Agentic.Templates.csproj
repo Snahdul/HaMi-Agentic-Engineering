@@ -2,9 +2,9 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <PackageId>HaMi.Agentic.Templates</PackageId>
-    <Version>0.1.0-rc.1</Version>
+    <Version>0.1.0-rc.2</Version>
     <Authors>HaMi</Authors>
-    <Description>Native application template for HaMi Agentic Foundation with offline smoke test and engineering conventions.</Description>
+    <Description>Native application template for HaMi Agentic Foundation with dynamic agent composition and offline smoke test and engineering conventions.</Description>
     <PackageType>Template</PackageType>
     <PackageLicenseFile>PACKAGE-LICENSE.txt</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
