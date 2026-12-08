@@ -21,7 +21,9 @@ Softwareentwicklung und pädagogische Wissensvermittlung sind erste vorgesehene 
 
 ## Entwicklungsstand
 
-Grundlagenphase. Dieses Repository besitzt eine eigenständige Entwicklungshistorie. Es ist kein Fork und übernimmt nicht die bisherige Implementierungsarchitektur. Technologieauswahl, Komponentenstruktur und CI werden bewusst erst nach Bewertung festgelegt. Eine ausführbare Plattform oder Produktfreigabe liegt noch nicht vor.
+M1: abgenommenes, generisches Fundament (PR #65). M2: dynamische Modulkomposition als begrenzter Machbarkeitsnachweis (#66). M3: wiederverwendbare Bibliotheken und native .NET-Projektvorlage (#67).
+
+[Lokale Paketierung und Projektvorlage](packaging/README.md) – geprüfter, unveröffentlichter RC.1; keine produktive fachliche Anwendung oder öffentliche Paketfreigabe.
 
 ## Mitwirkung und Sicherheit
 

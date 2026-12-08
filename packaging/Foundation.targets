@@ -1,0 +1,26 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'HaMi.Agentic' Or '$(MSBuildProjectName)' == 'HaMi.Agentic.Maf'">
+    <Authors>HaMi</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Snahdul/HaMi-Agentic-Engineering</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/Snahdul/HaMi-Agentic-Engineering</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'HaMi.Agentic'">
+    <Description>Provider-independent agentic processing contracts and coordination.</Description>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'HaMi.Agentic.Maf'">
+    <Description>Microsoft Agent Framework adapters for HaMi.Agentic.</Description>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'HaMi.Agentic'">
+    <None Include="$(MSBuildThisFileDirectory)Core.README.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'HaMi.Agentic.Maf'">
+    <None Include="$(MSBuildThisFileDirectory)Maf.README.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'HaMi.Agentic' Or '$(MSBuildProjectName)' == 'HaMi.Agentic.Maf'">
+    <None Include="$(MSBuildThisFileDirectory)../LICENSE" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>
