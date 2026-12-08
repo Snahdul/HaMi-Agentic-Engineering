@@ -7,6 +7,9 @@ using System.Text.Json.Serialization.Metadata;
 namespace HaMi.Agentic.Maf;
 
 // The composition caller supplies a client authorized for semantic matching only.
+/// <summary>Uses native MAF structured output to match a goal against the supplied capability descriptions.</summary>
+/// <param name="authorizedClient">The client authorized by trusted composition for semantic matching.</param>
+/// <remarks>No tools are offered. Routing subsequently validates and binds returned candidate identifiers.</remarks>
 public sealed class MafCapabilityMatcher(IChatClient authorizedClient) : ICapabilityMatcher
 {
     private static readonly JsonSerializerOptions OutputOptions = new()
@@ -18,6 +21,8 @@ public sealed class MafCapabilityMatcher(IChatClient authorizedClient) : ICapabi
         RespectNullableAnnotations = true
     };
 
+    /// <inheritdoc/>
+    /// <remarks>Uses the embedded matching instructions and rejects unsuccessful or malformed structured responses.</remarks>
     public async Task<CapabilityMatchResult> MatchAsync(
         string goal, IReadOnlyList<OfferedCapability> capabilities, CancellationToken cancellationToken = default)
     {
