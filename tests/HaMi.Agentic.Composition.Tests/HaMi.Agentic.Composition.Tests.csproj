@@ -1,0 +1,18 @@
+<Project Sdk="MSTest.Sdk">
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/HaMi.Agentic/HaMi.Agentic.csproj" />
+    <ProjectReference Include="../../src/HaMi.Agentic.Maf/HaMi.Agentic.Maf.csproj" />
+    <ProjectReference Include="../HaMi.Agentic.ModuleFixture/HaMi.Agentic.ModuleFixture.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="CopyDynamicModuleFixture" AfterTargets="Build">
+    <ItemGroup>
+      <ModuleFixture Include="$(MSBuildProjectDirectory)/../HaMi.Agentic.ModuleFixture/bin/$(Configuration)/$(TargetFramework)/HaMi.Agentic.ModuleFixture.dll" />
+      <ModuleFixture Include="$(MSBuildProjectDirectory)/../HaMi.Agentic.ModuleFixture/bin/$(Configuration)/$(TargetFramework)/HaMi.Agentic.ModuleFixture.deps.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ModuleFixture)" DestinationFolder="$(OutDir)fixtures" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
