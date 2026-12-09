@@ -155,6 +155,17 @@ public sealed class AgentExecutionTests
     }
 
     [TestMethod]
+    [Description("AC04: native MAF output projection cannot complete an uninitialized union.")]
+    public async Task EmptyUnionProjectionFails()
+    {
+        var route = await Route(Knowledge);
+        using var client = new Client((_, _) => Answer("final"));
+        var executor = new MafAgentExecution<PrimaryOutputFixture>(Knowledge, client, _ => default);
+        Assert.IsTrue(await executor.ExecuteAsync(Grant(route, executor)) is ExecutionFailed);
+        Assert.AreEqual(1, client.Count);
+    }
+
+    [TestMethod]
     [Description("AC06/07: no usable final output, unknown/non-stop finish, projection or provider failure and unrequested OCE never complete or retry.")]
     public async Task TechnicalFailure()
     {
