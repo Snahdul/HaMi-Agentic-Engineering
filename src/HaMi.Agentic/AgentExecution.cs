@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace HaMi.Agentic;
 
 /// <summary>The outcome of the explicit permission decision, before execution.</summary>
@@ -69,7 +71,7 @@ public sealed class ExecutionDenied;
 /// <summary>The authorization decision could not be completed technically; no permission was granted.</summary>
 public sealed class ExecutionAuthorizationFailed;
 
-/// <summary>A technically completed execution with a non-null primary output.</summary>
+/// <summary>A technically completed execution with a present primary output.</summary>
 /// <typeparam name="T">The primary output type.</typeparam>
 /// <remarks>Does not establish that the user's goal was fulfilled.</remarks>
 public sealed class ExecutionCompleted<T> where T : notnull
@@ -79,9 +81,27 @@ public sealed class ExecutionCompleted<T> where T : notnull
     public T Output { get; }
     /// <summary>Represents a completed execution if its primary output is present.</summary>
     /// <param name="output">The projected primary output.</param>
-    /// <returns>Completion with the supplied output, or <see cref="ExecutionFailed"/> for null.</returns>
-    public static ExecutionResult<T> Create(T? output) =>
-        output is null ? new ExecutionFailed() : new ExecutionCompleted<T>(output);
+    /// <returns>Completion with the supplied output, or <see cref="ExecutionFailed"/> for an absent or unreadable output.</returns>
+    /// <remarks>A union with no contained value is absent, even when the union itself is a non-null value type. This does not validate domain semantics.</remarks>
+    public static ExecutionResult<T> Create(T? output)
+    {
+        if (output is null)
+            return new ExecutionFailed();
+
+        try
+        {
+            // Native unions can have an empty default value despite T : notnull.
+            if (output is IUnion { Value: null })
+                return new ExecutionFailed();
+        }
+        catch (Exception)
+        {
+            // A custom union that cannot expose its value cannot establish a primary output.
+            return new ExecutionFailed();
+        }
+
+        return new ExecutionCompleted<T>(output);
+    }
 }
 /// <summary>The authorized execution attempt failed technically or violated its execution contract.</summary>
 public sealed class ExecutionFailed;
