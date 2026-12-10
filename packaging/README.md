@@ -25,7 +25,7 @@ run the offline smoke. See issue #67 for the actual Windows run.
 
 Use a separate clean checkout, a new empty local output feed and an isolated
 CLI/package cache. Select a new version, not an already distributed version.
-Use the pinned SDK (11.0.100) and the existing approved MAF dependency source.
+Use the SDK resolved by the repository global.json (including latestPatch roll-forward) and the existing approved MAF dependency source.
 From the repository root, restore the Foundation projects with their existing
 lockfiles and the explicit trusted source. Update the package READMEs with
 the actual version/source revision before packing. Pack both Foundation
@@ -65,3 +65,23 @@ Run the black-box acceptance against the generated Release binary using
 The acceptance module is built separately against the packaged Core contract.
 All provider responses are offline scripted fixtures. See #70 for real provider evidence
 and #73 for the package identities and cross-platform acceptance.
+
+
+## RC.3 – local Foundation package after #76
+
+The three 0.1.0-rc.3 packages already exist and are consumed by HaMi Knowledge.
+They bind accepted source revision b14a8dd6342630796737122d618f3dc4d319fc82,
+tree 83528c435fd3e697df27953af9282e8fb096f22f. See #76 comment
+7551710382 for their exact SHA-256 identities. Do not repack or overwrite them.
+
+## RC.4 – authorized context provision
+
+Use accepted source revision f313aab42de42180cb2d24908bccb65f386eadbc,
+tree d029efeafd85d71ec3e2721478c889c189ab4b38, including #78 (PR #81).
+All three packages and the template's exact references must use 0.1.0-rc.4.
+Keep the existing third-party dependencies and content hashes unchanged.
+Use a fresh feed/cache and retain the exact archives and matching lockfile.
+The packaged #78 context-boundary probes and existing template acceptance
+verify this candidate; the separate HaMi11 live evidence remains valid for
+the unchanged product source. See #82 for the candidate and approval.
+No package publication is implied.
