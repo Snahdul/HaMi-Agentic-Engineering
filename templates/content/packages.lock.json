@@ -4,17 +4,17 @@
     "net11.0": {
       "HaMi.Agentic": {
         "type": "Direct",
-        "requested": "[0.1.0-rc.2, 0.1.0-rc.2]",
-        "resolved": "0.1.0-rc.2",
-        "contentHash": "hDQIa/fTdY/fYLHvYuLLKMVdofA1RD1QaQxJ5FTQ+CT4Aqlc984CkOn1qzdeZZzmPCb3Tw5Cnrn7Ot3OmV0bQg=="
+        "requested": "[0.1.0-rc.4, 0.1.0-rc.4]",
+        "resolved": "0.1.0-rc.4",
+        "contentHash": "bofFwSxhUPwG4q3XYXIBT2Pmtsiw/RAYcIOgbTiczvTalxhFwr3ubAfE9ojm7edLe6qHhhybwzBdQgJYt4lg2w=="
       },
       "HaMi.Agentic.Maf": {
         "type": "Direct",
-        "requested": "[0.1.0-rc.2, 0.1.0-rc.2]",
-        "resolved": "0.1.0-rc.2",
-        "contentHash": "pWADI1JwU0X03t5c4UObRDXr7ShF+PBE1/w6UVrBO9bJ0lfo/WK77TZbISIRSLpbZ8oHRNfj8N3o77VcjOhR1g==",
+        "requested": "[0.1.0-rc.4, 0.1.0-rc.4]",
+        "resolved": "0.1.0-rc.4",
+        "contentHash": "6Bgnrf/bxhiQTXOe5neJMuCnyShxPo1qi7phm4nza2WjfKW1GlCDzzbJxF9KEQHf0X/EL2aPnJEY5zDAnK7eRg==",
         "dependencies": {
-          "HaMi.Agentic": "0.1.0-rc.2",
+          "HaMi.Agentic": "0.1.0-rc.4",
           "Microsoft.Agents.AI": "[1.28.0]",
           "Microsoft.Agents.AI.Declarative": "[1.28.0-rc1]",
           "Microsoft.Extensions.DependencyInjection": "[11.0.0]",
