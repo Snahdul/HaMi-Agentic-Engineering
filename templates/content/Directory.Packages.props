@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="HaMi.Agentic" Version="[0.1.0-rc.5]" />
+    <PackageVersion Include="HaMi.Agentic.Maf" Version="[0.1.0-rc.5]" />
+  </ItemGroup>
+</Project>
