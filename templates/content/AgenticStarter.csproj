@@ -5,7 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="HaMi.Agentic" Version="[0.1.0-rc.4]" />
-    <PackageReference Include="HaMi.Agentic.Maf" Version="[0.1.0-rc.4]" />
+    <PackageReference Include="HaMi.Agentic" />
+    <PackageReference Include="HaMi.Agentic.Maf" />
   </ItemGroup>
 </Project>

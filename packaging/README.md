@@ -35,7 +35,7 @@ projects in Release using the opt-in targets:
     dotnet pack src/HaMi.Agentic.Maf/HaMi.Agentic.Maf.csproj -c Release --no-restore -o <new-feed> -p:DirectoryBuildTargetsPath=<absolute-root>/packaging/Foundation.targets -p:Version=<new-version> -p:RepositoryCommit=<source-commit> -p:GenerateDocumentationFile=true -p:TreatWarningsAsErrors=true
 
 Update the
-two exact PackageReferences in templates/content/AgenticStarter.csproj and
+two exact Foundation PackageVersion entries in templates/content/Directory.Packages.props (RC.5 onward) and
 the template version and README metadata together. Regenerate its
 packages.lock.json against the new Foundation feed and existing MAF feed.
 Verify the unchanged third-party dependency versions and content hashes
@@ -85,3 +85,21 @@ The packaged #78 context-boundary probes and existing template acceptance
 verify this candidate; the separate HaMi11 live evidence remains valid for
 the unchanged product source. See #82 for the candidate and approval.
 No package publication is implied.
+
+
+## RC.5 – .NET 11 dependency alignment (#86)
+
+Accepted base 3cd9415c6a8be868e61b8b70f7eb364575955130
+(tree b2dd3ceb057aa1401e07086d99269f711d757c4f). Source contracts and
+C# implementation remain unchanged. The candidate uses MAF 1.29.0,
+Declarative 1.29.0-rc1 and MEAI 11.1.0. Repository CPM deliberately pins
+nine transitive dependencies to export the verified coherent graph through
+the Maf package. Core has no external package dependencies. The template
+has independent CPM with exact 0.1.0-rc.5 Foundation versions. The acceptance
+module deliberately opts out of CPM when built separately.
+DependencyModel 10.0.10 remains test-only; provider package versions and
+provider-specific completion/schema behavior remain consumer concerns.
+Use the approved package closure and new empty feed; preserve all RC.4 bytes.
+Pass RepositoryCommit explicitly for all three packages and bind the actual
+candidate tree/patch and package hashes in the acceptance evidence.
+No publication is implied.
