@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net11.0": {
+      "HaMi.Agentic": {
+        "type": "Direct",
+        "requested": "[0.1.0-rc.5, 0.1.0-rc.5]",
+        "resolved": "0.1.0-rc.5",
+        "contentHash": "mxkmYQKIZ6kazU3TJZqJunEJpi2RkdO7RKy5wLKrNLrmbXmkRX5cUemxiMwyVqxJOkmFlqwuH8XpJwPUuIVX5Q=="
+      }
+    }
+  }
+}
