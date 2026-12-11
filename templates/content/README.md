@@ -1,11 +1,12 @@
 # AgenticStarter
 
-M3 release candidate 0.1.0-rc.4. The Foundation packages contain the accepted Foundation source including issues #76 and #78
-(f313aab42de42180cb2d24908bccb65f386eadbc). The template owns the application composition root
+M3 release candidate 0.1.0-rc.5. The Foundation packages contain the accepted Foundation source including issues #76 and #78
+(3cd9415c6a8be868e61b8b70f7eb364575955130). The template owns the application composition root
 and uses the native .NET Generic Host, M2 `MafAgentComposition`, and `AgentProcessing<string>`.
 No fixed domain agent, source copy, provider or secret is installed. Requires .NET 11.0
 and Microsoft.AspNetCore.App 11.0 shared framework (no HTTP server).
 
+The independent Directory.Packages.props fixes the two Foundation package versions.
 Use the explicitly supplied trusted local NuGet sources, `dotnet restore --locked-mode`,
 and `dotnet build -c Release --no-restore`.
 
@@ -40,8 +41,8 @@ secrets out of source, YAML and logs. The string output is the starter applicati
 choice; adapt the shared output type and compatible modules for your domain.
 
 Engineering basis:
-- Manifest: https://github.com/Snahdul/HaMi-Agentic-Engineering/blob/f313aab42de42180cb2d24908bccb65f386eadbc/MANIFEST.md
-- ADR-0001: https://github.com/Snahdul/HaMi-Agentic-Engineering/blob/f313aab42de42180cb2d24908bccb65f386eadbc/docs/decisions/ADR-0001-agent-execution-and-result-boundary.md
+- Manifest: https://github.com/Snahdul/HaMi-Agentic-Engineering/blob/3cd9415c6a8be868e61b8b70f7eb364575955130/MANIFEST.md
+- ADR-0001: https://github.com/Snahdul/HaMi-Agentic-Engineering/blob/3cd9415c6a8be868e61b8b70f7eb364575955130/docs/decisions/ADR-0001-agent-execution-and-result-boundary.md
 - M1: https://github.com/Snahdul/HaMi-Agentic-Engineering/issues/64
 - M2: https://github.com/Snahdul/HaMi-Agentic-Engineering/issues/70
 - M3: https://github.com/Snahdul/HaMi-Agentic-Engineering/issues/73
