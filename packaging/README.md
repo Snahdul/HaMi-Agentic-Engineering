@@ -103,3 +103,23 @@ Use the approved package closure and new empty feed; preserve all RC.4 bytes.
 Pass RepositoryCommit explicitly for all three packages and bind the actual
 candidate tree/patch and package hashes in the acceptance evidence.
 No publication is implied.
+
+
+## RC.6 – application template only (#85)
+
+Base 35d884002ed737cc7b51902c50cc9d73d4eb3502, tree
+a4b068b3d8a01ff68d21e32b49183ff9448c30b2. The public application host adds a
+caller-owned cancellation token and links it to native host stopping.
+The Core and Maf packages, their source and exact 0.1.0-rc.5 bytes are unchanged.
+The template has a separate version 0.1.0-rc.6; do not repack the libraries or
+change the existing template CPM and lockfile. Pack only the template with
+explicit RepositoryCommit equal to the accepted base and bind candidate patch,
+tree and archive hash in the acceptance evidence.
+Use a fresh local feed and isolated CLI/cache and run
+`templates/acceptance/cancellation/verify.py --dotnet <dotnet-path> --template <nupkg> --work <new-directory> --nuget-config <trusted-config>`.
+The runner copies independently compiled fixtures outside repository CPM and
+installs the exact package into a new CLI home. It verifies the caller-token,
+host-stop, composition, processing, ownership, terminal-result and fault
+boundaries with deterministic synchronization; it also runs the unchanged M3
+acceptance, and native CLI SIGINT/SIGTERM on Linux. No real providers or database
+operations. No publication is implied.
